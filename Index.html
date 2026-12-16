@@ -41,7 +41,7 @@ aside h2 .n{background:var(--emas);color:#1A1B33;border-radius:999px;padding:0 8
 .agen{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:12px;cursor:pointer;border:1px solid transparent;background:none;width:100%;text-align:left}
 .agen:hover{background:var(--kad)}
 .agen.pilih{background:var(--kad);border-color:var(--emas)}
-.av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:800 11px "Plus Jakarta Sans";color:#141832;flex:none}
+.av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:800 11px "Plus Jakarta Sans",sans-serif;color:#141832;flex:none}
 .agen b{display:block;font-size:13.5px;font-weight:700}
 .agen small{display:block;color:var(--ink3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;background:#262E5E;color:var(--ink2)}
@@ -113,6 +113,46 @@ a.wa:hover{background:#4ADE80}
 #suapan-mini li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:1250px){.hamparan.kiri{display:none}}
 @media (max-width:900px){.hamparan{display:none}.stat{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.kawal button{min-height:36px;padding:6px 11px;font-size:12.5px}canvas{width:900px}}
+.m-sahaja,.tabbar,#latar-sheet{display:none}
+.tutup-sheet{display:none}
+@media (max-width:900px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  header{padding:10px 14px;gap:10px}
+  .jenama img{width:38px}.jenama b{font-size:19px}.jenama small{font-size:11.5px}
+  .kawal{order:3}.mod{order:2;margin-left:auto}.sp{display:none}
+  .kawal button{min-height:34px;padding:5px 10px;font-size:12px}
+  .stat{order:4;width:100%;margin:0;gap:6px}.cip{padding:4px 10px 4px 8px;font-size:12px}.cip b{font-size:13px}
+  #pentas{height:min(62vh,460px);overflow:auto;padding:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #pentas::-webkit-scrollbar{display:none}
+  canvas{width:880px;max-width:none;max-height:none}
+  #pentas::after{content:"Seret untuk lihat seluruh pejabat";position:sticky;left:0;bottom:8px;display:block;width:max-content;margin:-34px auto 8px 10px;font-size:11.5px;color:var(--ink2);background:rgba(20,26,60,.85);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  aside{padding:12px;gap:10px;background:var(--bg)}
+  .m-sahaja{display:block}.d-sahaja{display:none}
+  body[data-tab="lulus"] #pentas,body[data-tab="arahan"] #pentas{display:none}
+  body:not([data-tab="pejabat"]) aside>section[data-tab="pejabat"],
+  body:not([data-tab="lulus"]) aside>section[data-tab="lulus"],
+  body:not([data-tab="arahan"]) aside>section[data-tab="arahan"]{display:none}
+  .jalur{display:flex;gap:10px;overflow-x:auto;margin:0 -15px;padding:2px 15px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .jalur::-webkit-scrollbar{display:none}
+  .kad-agen{flex:none;width:168px;scroll-snap-align:start;text-align:left;background:var(--kad);border:1px solid var(--line);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:7px;color:var(--ink)}
+  .kad-agen.pilih{border-color:var(--emas)}
+  .kad-agen .atas{display:flex;align-items:center;gap:8px}.kad-agen b{font-size:13.5px;font-weight:800}
+  .kad-agen p{margin:0;font-size:12px;color:var(--ink2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(17,22,52,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar button{flex:1;position:relative;background:none;border:0;color:var(--ink3);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;padding:6px 0;border-radius:12px;min-height:52px}
+  .tabbar button.on{color:var(--emas);background:rgba(242,193,78,.1)}
+  .ik{width:22px;height:22px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+  .ik-pejabat{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5-9-5Z'/%3E%3Cpath d='M3 8v8l9 5 9-5V8'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E")}
+  .ik-lulus{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='3'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 4.5-5'/%3E%3C/svg%3E")}
+  .ik-arahan{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h12'/%3E%3Cpath d='m12 6 6 6-6 6'/%3E%3Cpath d='M20 5v14'/%3E%3C/svg%3E")}
+  .lencana{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--emas);color:#1A1B33;font-size:11px;line-height:18px;padding:0 5px}
+  .lencana.biru{background:var(--biru);color:#04243A}
+  #butiran.on{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:82vh;overflow-y:auto;border-radius:22px 22px 0 0;border:1px solid var(--emas);border-bottom:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px rgba(0,0,0,.45)}
+  #butiran.on::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 10px}
+  body.sheet #latar-sheet{display:block;position:fixed;inset:0;z-index:40;background:rgba(5,8,25,.55)}
+  .tutup-sheet{display:grid;place-items:center;position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--kad);font-size:20px;line-height:1}
+  #butiran h2{padding-right:40px}
+}
 </style>
 </head>
 <body>
@@ -145,21 +185,28 @@ a.wa:hover{background:#4ADE80}
     <div class="hamparan kanan"><h3>Aktiviti langsung</h3><ul id="suapan-mini"></ul></div>
     <canvas id="c" width="1400" height="840" aria-label="Pelan pejabat dengan agent AI"></canvas></div>
   <aside>
+    <div id="latar-sheet"></div>
     <section id="butiran"></section>
-    <section>
+    <section class="m-sahaja" data-tab="pejabat"><h2>Agent anda</h2><div id="jalur" class="jalur"></div></section>
+    <section data-tab="lulus">
       <h2>Peti kelulusan anda <span class="n" id="n-lulus">0</span></h2>
       <div id="lulus"><p class="kosong">Belum ada kerja yang menunggu kelulusan.</p></div>
     </section>
-    <section id="sek-sedia" hidden>
+    <section id="sek-sedia" data-tab="lulus" hidden>
       <h2>Sedia dihantar <span class="n" id="n-sedia">0</span></h2>
       <div id="sedia"></div>
     </section>
-    <section><h2>Arahan anda <span class="n" id="n-arahan">0</span></h2><div id="arahan"><p class="kosong">Klik mana-mana agent untuk beri arahan.</p></div></section>
-    <section><h2>Pasukan</h2><div id="pasukan"></div></section>
-    <section><h2>Aktiviti terkini</h2><ul id="suapan"></ul></section>
-    <section><p class="nota">Watak bergerak ikut rekod aktiviti yang agent tulis ke GNG-Hub. Agent yang tiada aktiviti dalam 8 jam duduk senggang di meja.</p></section>
+    <section data-tab="arahan"><h2>Arahan anda <span class="n" id="n-arahan">0</span></h2><div id="arahan"><p class="kosong">Klik mana-mana agent untuk beri arahan.</p></div></section>
+    <section data-tab="pasukan" class="d-sahaja"><h2>Pasukan</h2><div id="pasukan"></div></section>
+    <section data-tab="pejabat"><h2>Aktiviti terkini</h2><ul id="suapan"></ul></section>
+    <section data-tab="pejabat" class="d-sahaja"><p class="nota">Watak bergerak ikut rekod aktiviti yang agent tulis ke GNG-Hub. Agent yang tiada aktiviti dalam 8 jam duduk senggang di meja.</p></section>
   </aside>
 </main>
+<nav class="tabbar" id="tabbar" aria-label="Menu">
+  <button data-t="pejabat" class="on"><span class="ik ik-pejabat"></span>Pejabat</button>
+  <button data-t="lulus"><span class="ik ik-lulus"></span>Kelulusan<b class="lencana" id="t-lulus" hidden>0</b></button>
+  <button data-t="arahan"><span class="ik ik-arahan"></span>Arahan<b class="lencana biru" id="t-arahan" hidden>0</b></button>
+</nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -633,12 +680,14 @@ const JENIS = { mula: 'mula', siap: 'siap', hantar_kelulusan: 'hantar untuk kelu
 function masa(t) { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function bila(t) { const m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'baru tadi' : m < 60 ? m + ' minit lalu' : m < 1440 ? Math.round(m / 60) + ' jam lalu' : Math.round(m / 1440) + ' hari lalu'; }
 function lukisStat() {
+  const lb = (id, n) => { const el = document.getElementById(id); if (el) { el.textContent = n; el.hidden = !n; } };
+  lb('t-lulus', kelulusan.length + sedia.length); lb('t-arahan', arahan.filter(x => x.status === 'baru' || x.status === 'sedang').length);
   const set = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
   set('s-aktif', AGEN.filter(a => a.status !== 'senggang').length); set('s-lulus', kelulusan.length); set('s-sedia', sedia.length);
   set('s-arahan', arahan.filter(x => x.status === 'baru' || x.status === 'sedang').length);
 }
 function lukisPasukan() {
-  lukisStat();
+  lukisStat(); lukisJalur();
   document.getElementById('pasukan').innerHTML = AGEN.map((a, i) =>
     `<button class="agen${pilihan === a ? ' pilih' : ''}" data-i="${i}"><span class="av" style="background:${a.warna}">${ini(a)}</span><span><b>${esc(a.nama)}</b><small>${esc(a.teks)}</small></span><span class="st ${a.status}">${LBL[a.status]}</span></button>`).join('');
   document.querySelectorAll('.agen').forEach(b => b.onclick = () => pilih(AGEN[+b.dataset.i]));
@@ -650,10 +699,11 @@ function lukisButiran() {
   const draf = document.getElementById('t-arahan') ? document.getElementById('t-arahan').value : '';
   if (sedangTaip || draf) { if (pilihan && el.dataset.agent === pilihan.id) return; }
   el.dataset.agent = pilihan ? pilihan.id : '';
+  document.body.classList.toggle('sheet', !!pilihan);
   if (!pilihan) { el.className = ''; el.innerHTML = ''; return; }
   const a = pilihan, rekod = suapan.filter(s => s.agent === a.id).slice(0, 6);
   el.className = 'on';
-  el.innerHTML = `<h2><span class="av" style="background:${a.warna}">${ini(a)}</span>${esc(a.nama)}</h2><div class="nota">${esc(a.jab)}</div>
+  el.innerHTML = `<button type="button" class="tutup-sheet" aria-label="Tutup">×</button><h2><span class="av" style="background:${a.warna}">${ini(a)}</span>${esc(a.nama)}</h2><div class="nota">${esc(a.jab)}</div>
     <div style="margin-top:10px;font-size:13.5px;font-weight:600">${esc(a.teks)}</div>
     ${a.e ? `<div class="nota">Rekod terakhir ${esc(bila(a.e.created_at))}</div>` : '<div class="nota">Belum ada rekod aktiviti dalam 7 hari.</div>'}
     ${rekod.length ? `<ol>${rekod.map(r => `<li>${esc(masa(r.created_at))} · ${esc(JENIS[r.jenis] || r.jenis)} ${esc(r.tugasan)}</li>`).join('')}</ol>` : ''}
@@ -665,6 +715,7 @@ function lukisButiran() {
       <button type="submit" id="b-arahan">Hantar arahan</button>
       <div class="msj" id="msj-arahan" role="status">Dijalankan pada larian agent seterusnya (setiap pagi hari kerja), atau taip "jalankan arahan AI Office" dalam Claude untuk segera.</div>
     </form>` : ''}`;
+  const tb = el.querySelector('.tutup-sheet'); if (tb) tb.onclick = tutupButiran;
   const f = document.getElementById('f-arahan');
   if (f) {
     f.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const t = document.getElementById('t-arahan'); t.value = b.dataset.c; t.focus(); });
@@ -746,7 +797,22 @@ function lukisSuapan() {
     `<li><time>${esc(masa(s.created_at))}</time><span><b style="color:${WARNA[s.agent] || 'inherit'}">${esc(NAMA[s.agent] || s.agent)}</b> ${esc(JENIS[s.jenis] || '')}${JENIS[s.jenis] ? ': ' : ''}${esc(s.tugasan)}</span></li>`).join('')
     : '<li><time></time><span class="kosong">Belum ada aktiviti direkod.</span></li>';
 }
-function pilih(a) { pilihan = pilihan === a ? null : a; lukisPasukan(); }
+function pilih(a) { pilihan = pilihan === a ? null : a; lukisPasukan(); if (pilihan && innerWidth <= 900) fokusKe(pilihan); }
+function tutupButiran() { pilihan = null; lukisPasukan(); }
+function fokusKe(a) { const pt = document.getElementById('pentas'); if (!pt || pt.scrollWidth <= pt.clientWidth) return; const [sx, sy] = P(a.x, a.y, 0), r = cv.clientWidth / CW; pt.scrollTo({ left: sx * r - pt.clientWidth / 2, top: sy * r - pt.clientHeight * 0.6, behavior: kurang ? 'auto' : 'smooth' }); }
+function lukisJalur() {
+  const el = document.getElementById('jalur'); if (!el) return;
+  el.innerHTML = AGEN.map((a, i) => `<button class="kad-agen${pilihan === a ? ' pilih' : ''}" data-i="${i}"><span class="atas"><span class="av" style="background:${a.warna}">${ini(a)}</span><b>${esc(a.nama.replace('Agent ', ''))}</b></span><span class="st ${a.status}" style="align-self:flex-start">${LBL[a.status]}</span><p>${esc(a.teks)}</p></button>`).join('');
+  el.querySelectorAll('.kad-agen').forEach(b => b.onclick = () => pilih(AGEN[+b.dataset.i]));
+}
+function setTab(t) {
+  document.body.dataset.tab = t;
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  scrollTo({ top: 0 });
+}
+document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => setTab(b.dataset.t));
+document.getElementById('latar-sheet').onclick = tutupButiran;
+document.body.dataset.tab = 'pejabat';
 function setMod(jenis, teks) { const m = document.getElementById('mod'); m.className = 'mod ' + jenis; m.textContent = teks; }
 
 /* ---------- Tarik data ---------- */
