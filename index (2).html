@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pejabat AI GNG</title>
+<meta name="description" content="Pejabat maya GNG dilihat dari atas, di mana watak agent AI berjalan antara meja jabatan, bilik mesyuarat, pantri dan meja pengurus sambil menunjukkan tugasan yang sedang dibuat. Panel tepi memaparkan suapan aktiviti, status setiap agent dan peti kelulusan. Seperti permainan simulasi pejabat atau AI town.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1ee,#121815);--panel:light-dark(#ffffff,#1a221e);--ink:light-dark(#121a16,#e7ece9);--ink2:light-dark(#4a5650,#a9b6af);--ink3:light-dark(#7d8782,#7d8a84);--line:light-dark(#e1e6e2,#2a352f);--accent:#0f6e56;--accent-soft:light-dark(#e3f1ec,#173329);--warn:#b8690a;--warn-soft:light-dark(#fbf0dd,#3a2a12);--ok:#2f7a2a;--ok-soft:light-dark(#e8f3e4,#1d3019);--bad:#a32d2d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:12px max(20px,env(safe-area-inset-left));background:#0e1a16;color:#e8efeb;flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font:700 12px Inter;color:#fff;flex:none}
+header h1{margin:0;font:700 20px/1.1 "Inter Tight",Inter,sans-serif}
+header small{display:block;color:#93a39c;font-size:12.5px}
+.sp{flex:1}
+.kawal{display:flex;gap:6px;align-items:center}
+.kawal button{background:#1e3329;border:1px solid #2c4539;color:#e8efeb;border-radius:8px;padding:8px 12px;min-height:40px;font-size:13px;font-weight:500}
+.kawal button:hover{background:#264034}
+.kawal button.on{background:var(--accent);border-color:var(--accent)}
+.mod{font-size:12px;color:#93a39c;background:#17251f;border:1px solid #2c4539;border-radius:20px;padding:4px 10px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+#pentas{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:16px}
+canvas{display:block;max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 10px 30px rgba(10,30,20,.18);cursor:pointer;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column}
+aside section{padding:16px 18px;border-bottom:1px solid var(--line)}
+aside h2{margin:0 0 10px;font:600 13.5px Inter;display:flex;align-items:center;gap:8px}
+aside h2 .n{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:1px 8px;font-size:12px}
+.agen{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 6px;border-radius:8px;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.agen:hover,.agen.pilih{background:var(--accent-soft)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 10.5px Inter;color:#fff}
+.agen b{display:block;font-size:13.5px;font-weight:600}
+.agen small{display:block;color:var(--ink3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:11.5px;font-weight:500;border-radius:10px;padding:2px 8px;white-space:nowrap;background:var(--bg);color:var(--ink2)}
+.st.kerja{background:var(--accent-soft);color:var(--accent)}.st.jalan{background:#e6f0fa;color:#1f5e9c}.st.tunggu{background:var(--warn-soft);color:var(--warn)}
+:root[data-theme=dark] .st.jalan{background:#16283a;color:#8fbbe6}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .st.jalan{background:#16283a;color:#8fbbe6}}
+.lulus{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.lulus p{margin:0 0 2px;font-size:13.5px;font-weight:500}
+.lulus small{color:var(--ink3);font-size:12px}
+.lulus .b{display:flex;gap:6px;margin-top:8px}
+.lulus button{border-radius:7px;padding:6px 12px;min-height:36px;font-size:12.5px;font-weight:500;border:1px solid var(--line);background:var(--panel)}
+.lulus button.ya{background:var(--accent);border-color:var(--accent);color:#fff}
+.kosong{color:var(--ink3);font-size:13px}
+#suapan{list-style:none;margin:0;padding:0;font-size:13px}
+#suapan li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+#suapan time{color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
+#suapan b{font-weight:600}
+.nota{font-size:12.5px;color:var(--ink2);line-height:1.55}
+#butiran{display:none}
+#butiran.on{display:block}
+#butiran ol{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}
+#butiran li.siap{color:var(--ink3);text-decoration:line-through}
+#butiran li.kini{color:var(--ink);font-weight:600}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr);overflow-y:auto}#pentas{padding:12px}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}body{height:auto;min-height:100%}}
+@media (prefers-reduced-motion:reduce){canvas{box-shadow:none}}
+
+#masuk{position:fixed;inset:0;background:#0e1a16;display:grid;place-items:center;z-index:50;padding:20px}
+#masuk.tutup{display:none}
+.kotak{background:#fff;color:#121a16;border-radius:16px;padding:28px;width:min(420px,100%)}
+.kotak h2{margin:0 0 6px;font:700 24px/1.15 "Inter Tight",Inter,sans-serif}
+.kotak p{margin:0 0 16px;color:#4a5650;font-size:14.5px}
+.kotak label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.kotak input{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1px solid #cbd2cc;border-radius:8px}
+.kotak input:focus{outline:0;border-color:#0f6e56;box-shadow:0 0 0 3px #e3f1ec}
+.kotak button{margin-top:12px;width:100%;min-height:46px;background:#0f6e56;color:#fff;border:0;border-radius:8px;font-weight:600;font-size:15px}
+.kotak button:disabled{opacity:.6}
+.kotak .msj{margin-top:12px;font-size:13.5px;min-height:20px}
+.kotak .msj.ralat{color:#a32d2d}
+.mod.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5dcaa5;margin-right:6px}
+.mod.ralat::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ef9f27;margin-right:6px}
+.st.senggang{background:var(--bg);color:var(--ink3)}
+.lulus a{color:var(--accent);font-size:12.5px}
+.lulus textarea{width:100%;margin-top:8px;font:14px Inter,sans-serif;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);min-height:60px}
+.arahan-borang{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.arahan-borang label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.arahan-borang textarea{width:100%;font:15px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:72px;resize:vertical}
+.arahan-borang textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.arahan-borang button{margin-top:8px;min-height:40px;padding:0 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:600;font-size:13.5px}
+.arahan-borang button:disabled{opacity:.6}
+.arahan-borang .msj{font-size:12.5px;margin-top:6px;color:var(--ink2)}
+.cad-arahan{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.cad-arahan button{background:var(--bg);color:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:12px;font-weight:500;margin:0;min-height:30px}
+.arh{border-bottom:1px dashed var(--line);padding:8px 0;font-size:13px}
+.arh:last-child{border-bottom:0}
+.arh .m{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--ink3);font-size:12px;margin-top:3px}
+.arh .hasil{color:var(--ink2);font-size:12.5px;margin-top:4px;white-space:pre-wrap}
+.arh button{background:none;border:0;color:var(--bad);font-size:12px;padding:0;text-decoration:underline}
+.st.baru{background:var(--warn-soft);color:var(--warn)}.st.sedang{background:#e6f0fa;color:#1f5e9c}.st.siap{background:var(--ok-soft);color:var(--ok)}.st.gagal,.st.batal{background:var(--bg);color:var(--ink3)}
+</style>
+</head>
+<body>
+<div id="masuk">
+  <form class="kotak" id="f-masuk">
+    <h2>Pejabat AI GNG</h2>
+    <p>Log masuk dengan emel kerja. Kami hantar pautan log masuk ke emel anda.</p>
+    <label for="emel">Emel</label>
+    <input id="emel" type="email" autocomplete="email" required placeholder="nama@gengngajiglobal.com">
+    <button id="b-masuk" type="submit">Hantar pautan log masuk</button>
+    <div class="msj" id="msj-masuk" role="status"></div>
+  </form>
+</div>
+<header>
+  <div class="logo">GNG</div>
+  <div><h1>Pejabat AI GNG</h1><small>Agent AI setiap jabatan, data langsung dari GNG-Hub</small></div>
+  <span class="sp"></span>
+  <span class="mod" id="mod">Menyambung…</span>
+  <div class="kawal"><button id="b-muat">Muat semula</button><button id="b-keluar">Log keluar</button></div>
+</header>
+<main>
+  <div id="pentas"><canvas id="c" width="1200" height="760" aria-label="Pelan pejabat dengan agent AI"></canvas></div>
+  <aside>
+    <section id="butiran"></section>
+    <section>
+      <h2>Peti kelulusan anda <span class="n" id="n-lulus">0</span></h2>
+      <div id="lulus"><p class="kosong">Belum ada kerja yang menunggu kelulusan.</p></div>
+    </section>
+    <section><h2>Arahan anda <span class="n" id="n-arahan">0</span></h2><div id="arahan"><p class="kosong">Klik mana-mana agent untuk beri arahan.</p></div></section>
+    <section><h2>Pasukan</h2><div id="pasukan"></div></section>
+    <section><h2>Aktiviti terkini</h2><ul id="suapan"></ul></section>
+    <section><p class="nota">Watak bergerak ikut rekod aktiviti yang agent tulis ke GNG-Hub. Agent yang tiada aktiviti dalam 8 jam duduk senggang di meja.</p></section>
+  </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL = 'https://umbfgutbsgqtxoqykjyn.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtYmZndXRic2dxdHhvcXlranluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzkwMjgsImV4cCI6MjExMjU1NTAyOH0.-IT6Nwb6p0IfaNPAU7P2RRV2YWMm2V1T3A-86iYZhu8';
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const W = 1200, H = 760;
+/* ---------- Pelan pejabat ---------- */
+const ZON = [
+  { id: 'anda', nama: 'Bilik Chief of Staff', x: 20, y: 20, w: 300, h: 250, lantai: '#e9e2d6', pintu: [200, 270] },
+  { id: 'mesyuarat', nama: 'Bilik Mesyuarat', x: 320, y: 20, w: 330, h: 250, lantai: '#e4e8ec', pintu: [440, 560] },
+  { id: 'cmo', nama: 'Bilik CMO', x: 650, y: 20, w: 270, h: 250, lantai: '#ece6f3', pintu: [700, 790] },
+  { id: 'pantri', nama: 'Pantri', x: 920, y: 20, w: 260, h: 250, lantai: '#f1ebdc', pintu: [960, 1060] },
+  { id: 'orh', nama: 'Outreach', x: 20, y: 400, w: 290, h: 340, lantai: '#e3efe9', pintu: [110, 220], atas: true },
+  { id: 'hyb', nama: 'SSG / HYB', x: 310, y: 400, w: 290, h: 340, lantai: '#e8eef6', pintu: [400, 510], atas: true },
+  { id: 'suloh', nama: 'SuLoh', x: 600, y: 400, w: 290, h: 340, lantai: '#f4ece2', pintu: [690, 800], atas: true },
+  { id: 'mm', nama: 'Multimedia', x: 890, y: 400, w: 290, h: 340, lantai: '#f3e6ea', pintu: [980, 1090], atas: true }
+];
+const KORIDOR = { x: 20, y: 270, w: 1160, h: 130 };
+
+const AGEN = [
+  { id: 'cmo', nama: 'Agent CMO', jab: 'Pemasaran', warna: '#6a4fb3', kulit: '#d9a97c', rambut: '#2b2118', tudung: null, zon: 'cmo', meja: [785, 120] },
+  { id: 'orh', nama: 'Agent Outreach', jab: 'Outreach · Khalaf', warna: '#0f6e56', kulit: '#c99067', rambut: '#1d1712', tudung: null, zon: 'orh', meja: [165, 560] },
+  { id: 'hyb', nama: 'Agent SSG / HYB', jab: 'SSG / HYB · Ridzwan', warna: '#1f5e9c', kulit: '#e0b48d', rambut: '#231a14', tudung: null, zon: 'hyb', meja: [455, 560] },
+  { id: 'suloh', nama: 'Agent SuLoh', jab: 'SuLoh · Ashrif', warna: '#b8690a', kulit: '#cf9a70', rambut: '#2a2018', tudung: null, zon: 'suloh', meja: [745, 560] },
+  { id: 'mm', nama: 'Agent Multimedia', jab: 'Multimedia · Sarada', warna: '#b03a5b', kulit: '#e6bc96', rambut: null, tudung: '#3d5a80', zon: 'mm', meja: [1035, 560] }
+];
+const TEMPAT = {
+  kelulusan: [205, 185], dashboard: [600, 300], mesyuarat: [[372, 150], [450, 100], [530, 100], [612, 150], [450, 202], [530, 202]],
+  pantri: [[1000, 150], [1060, 170], [1110, 140]], mmMeja: [1035, 505], whiteboard: [372, 92]
+};
+AGEN.forEach(a => { a.duduk = [a.meja[0], a.meja[1] + 42]; });
+
+/* ---------- Grid & laluan (A*) ---------- */
+const SEL = 10, GC = W / SEL, GR = H / SEL;
+const halang = new Uint8Array(GC * GR);
+function tutup(x, y, w, h) { for (let j = Math.floor(y / SEL); j < Math.ceil((y + h) / SEL); j++) for (let i = Math.floor(x / SEL); i < Math.ceil((x + w) / SEL); i++) if (i >= 0 && j >= 0 && i < GC && j < GR) halang[j * GC + i] = 1; }
+function buka(x, y, w, h) { for (let j = Math.floor(y / SEL); j < Math.ceil((y + h) / SEL); j++) for (let i = Math.floor(x / SEL); i < Math.ceil((x + w) / SEL); i++) if (i >= 0 && j >= 0 && i < GC && j < GR) halang[j * GC + i] = 0; }
+const PERABOT = [];
+function meja(x, y, w, h, jenis) { PERABOT.push({ x, y, w, h, jenis }); }
+// dinding
+tutup(0, 0, W, 20); tutup(0, H - 20, W, 20); tutup(0, 0, 20, H); tutup(W - 20, 0, 20, H);
+ZON.forEach(z => {
+  if (z.atas) tutup(z.x, z.y - 4, z.w, 8); else tutup(z.x, z.y + z.h - 4, z.w, 8);
+  tutup(z.x + z.w - 4, z.y, 8, z.h);
+  const py = z.atas ? z.y - 4 : z.y + z.h - 4;
+  buka(z.pintu[0], py, z.pintu[1] - z.pintu[0], 8);
+});
+buka(W - 24, 0, 8, H); tutup(W - 20, 0, 20, H);
+// perabot
+meja(150, 70, 110, 60, 'mejaBesar');
+meja(390, 120, 200, 60, 'mejaMesyuarat'); meja(345, 50, 54, 8, 'whiteboard');
+meja(735, 70, 100, 52, 'meja');
+meja(940, 50, 220, 36, 'kaunter'); meja(1030, 190, 60, 60, 'mejaBulat');
+AGEN.filter(a => a.zon !== 'cmo').forEach(a => {
+  meja(a.meja[0] - 50, a.meja[1] - 26, 100, 52, 'meja');
+  meja(a.meja[0] - 50, a.meja[1] + 90, 100, 52, 'mejaKosong');
+});
+meja(560, 268, 80, 10, 'skrin');
+PERABOT.forEach(p => { if (p.jenis !== 'skrin' && p.jenis !== 'whiteboard') tutup(p.x - 6, p.y - 6, p.w + 12, p.h + 12); });
+
+function bebas(x, y) { const i = Math.floor(x / SEL), j = Math.floor(y / SEL); return i >= 0 && j >= 0 && i < GC && j < GR && !halang[j * GC + i]; }
+function dekatBebas(x, y) {
+  if (bebas(x, y)) return [x, y];
+  for (let r = 1; r < 12; r++) for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) { const px = x + dx * SEL, py = y + dy * SEL; if (bebas(px, py)) return [px, py]; }
+  return [x, y];
+}
+function laluan(a, b) {
+  const s = dekatBebas(a[0], a[1]), e = dekatBebas(b[0], b[1]);
+  const si = Math.floor(s[0] / SEL), sj = Math.floor(s[1] / SEL), ei = Math.floor(e[0] / SEL), ej = Math.floor(e[1] / SEL);
+  const N = GC * GR, g = new Float32Array(N).fill(1e9), dari = new Int32Array(N).fill(-1), tutupS = new Uint8Array(N);
+  const st = sj * GC + si, en = ej * GC + ei;
+  g[st] = 0; const buka2 = [[Math.hypot(ei - si, ej - sj), st]];
+  while (buka2.length) {
+    let bi = 0; for (let k = 1; k < buka2.length; k++) if (buka2[k][0] < buka2[bi][0]) bi = k;
+    const cur = buka2.splice(bi, 1)[0][1];
+    if (cur === en) break;
+    if (tutupS[cur]) continue; tutupS[cur] = 1;
+    const ci = cur % GC, cj = (cur / GC) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const ni = ci + di, nj = cj + dj; if (ni < 0 || nj < 0 || ni >= GC || nj >= GR) continue;
+      const nk = nj * GC + ni; if (halang[nk] || tutupS[nk]) continue;
+      if (di && dj && (halang[cj * GC + ni] || halang[nj * GC + ci])) continue;
+      const ng = g[cur] + (di && dj ? 1.414 : 1);
+      if (ng < g[nk]) { g[nk] = ng; dari[nk] = cur; buka2.push([ng + Math.hypot(ei - ni, ej - nj), nk]); }
+    }
+  }
+  if (dari[en] < 0 && en !== st) return [b];
+  const p = []; let c = en; while (c !== st && c >= 0) { p.push([(c % GC) * SEL + 5, ((c / GC) | 0) * SEL + 5]); c = dari[c]; }
+  p.reverse();
+  const licin = p.filter((_, i) => i % 3 === 2 || i === p.length - 1);
+  licin.push(b);
+  return licin;
+}
+
+
+/* ---------- Keadaan live ---------- */
+const SENGGANG_JAM = 8;
+let pilihan = null, kelulusan = [], suapan = [], arahan = [], peranan = null, mulaSedia = false;
+const AKTIF = ['cmo', 'orh'];
+const CADANGAN = {
+  cmo: ['Sediakan kalendar content minggu depan', 'Semak lead yang belum di-follow-up', 'Ringkasan prestasi socmed minggu ni'],
+  orh: ['Semak follow-up yang dah lewat', 'Laporan pipeline Outreach minggu ni', 'Draf follow-up untuk proposal yang tergantung'],
+  hyb: [], suloh: [], mm: []
+};
+AGEN.forEach(a => { a.x = a.duduk[0]; a.y = a.duduk[1]; a.laluan = []; a.status = 'senggang'; a.teks = 'Senggang'; a.fasa = Math.random() * 6; a.arah = 1; a.idAkhir = null; a.e = null; a.mula = 0; });
+const masaSim = 1;
+function koordinat(k, a) {
+  k = String(k || 'meja');
+  if (k === 'meja') return a.duduk;
+  if (k.startsWith('agen:')) { const b = AGEN.find(x => x.id === k.slice(5)); if (b) return [b.duduk[0] + 34, b.duduk[1] - 4]; }
+  if (k === 'mesyuarat') return TEMPAT.mesyuarat[AGEN.indexOf(a) % 6];
+  if (k === 'pantri') return TEMPAT.pantri[AGEN.indexOf(a) % 3];
+  if (k === 'mmMeja') return a.id === 'mm' ? a.duduk : [TEMPAT.mmMeja[0] - 60, TEMPAT.mmMeja[1] + 40];
+  return TEMPAT[k] || a.duduk;
+}
+function jalanKe(a, sasaran, segera) {
+  if (segera) { a.x = sasaran[0]; a.y = sasaran[1]; a.laluan = []; return; }
+  if (Math.hypot(a.x - sasaran[0], a.y - sasaran[1]) < 6) { a.laluan = []; return; }
+  a.laluan = laluan([a.x, a.y], sasaran);
+}
+function terapkan(a, e, baru) {
+  a.e = e;
+  const umur = e ? (Date.now() - new Date(e.created_at).getTime()) / 3600000 : 99;
+  if (!e || umur > SENGGANG_JAM || ['siap', 'lulus', 'pinda', 'nota'].includes(e.jenis)) {
+    a.status = 'senggang'; a.teks = e && e.jenis === 'siap' && umur <= SENGGANG_JAM ? 'Siap: ' + e.tugasan : 'Senggang';
+    jalanKe(a, a.duduk, !baru); a.lepas = null; return;
+  }
+  if (e.jenis === 'hantar_kelulusan') {
+    const masihTunggu = kelulusan.some(k => k.agent === a.id);
+    if (baru) { a.status = 'jalan'; a.teks = 'Hantar: ' + e.tugasan; jalanKe(a, koordinat('kelulusan', a)); a.lepas = () => { a.status = masihTunggu ? 'tunggu' : 'senggang'; a.teks = masihTunggu ? 'Menunggu kelulusan: ' + e.tugasan : 'Senggang'; jalanKe(a, a.duduk); }; }
+    else { a.status = masihTunggu ? 'tunggu' : 'senggang'; a.teks = masihTunggu ? 'Menunggu kelulusan: ' + e.tugasan : 'Senggang'; jalanKe(a, a.duduk, true); }
+    return;
+  }
+  const tujuan = koordinat(e.jenis === 'rehat' ? 'pantri' : e.lokasi, a);
+  const teks = e.jenis === 'rehat' ? 'Rehat sekejap' : e.tugasan;
+  if (baru && Math.hypot(a.x - tujuan[0], a.y - tujuan[1]) > 6) { a.status = 'jalan'; a.teks = teks; jalanKe(a, tujuan); a.lepas = () => { a.status = 'kerja'; }; }
+  else { a.status = 'kerja'; a.teks = teks; jalanKe(a, tujuan, !baru); }
+}
+function kemasKini(dt) {
+  AGEN.forEach(a => {
+    a.fasa += dt * (a.laluan.length ? 9 : (a.status === 'kerja' ? 3 : 0.6));
+    if (!a.laluan.length) return;
+    const [tx, ty] = a.laluan[0], dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy), v = 95 * dt;
+    if (Math.abs(dx) > 0.5) a.arah = dx > 0 ? 1 : -1;
+    if (d <= v) { a.x = tx; a.y = ty; a.laluan.shift(); if (!a.laluan.length && a.lepas) { const f = a.lepas; a.lepas = null; f(); lukisPasukan(); } }
+    else { a.x += dx / d * v; a.y += dy / d * v; }
+  });
+}
+/* ---------- Lukisan ---------- */
+function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect(x, y, w, h, r); }
+function lantai() {
+  cx.fillStyle = '#d9dcd6'; cx.fillRect(0, 0, W, H);
+  cx.fillStyle = '#eceee9'; cx.fillRect(KORIDOR.x, KORIDOR.y, KORIDOR.w, KORIDOR.h);
+  cx.strokeStyle = 'rgba(0,0,0,.035)'; cx.lineWidth = 1;
+  for (let x = 20; x < W; x += 40) { cx.beginPath(); cx.moveTo(x, KORIDOR.y); cx.lineTo(x, KORIDOR.y + KORIDOR.h); cx.stroke(); }
+  ZON.forEach(z => {
+    cx.fillStyle = z.lantai; cx.fillRect(z.x, z.y, z.w, z.h);
+    cx.strokeStyle = 'rgba(0,0,0,.04)';
+    for (let y = z.y + 30; y < z.y + z.h; y += 30) { cx.beginPath(); cx.moveTo(z.x, y); cx.lineTo(z.x + z.w, y); cx.stroke(); }
+  });
+  // permaidani jabatan
+  AGEN.forEach(a => { const z = ZON.find(q => q.id === a.zon); if (a.zon === 'cmo') return; cx.fillStyle = a.warna + '18'; rr(z.x + 30, z.y + 60, z.w - 60, z.h - 90, 16); cx.fill(); });
+}
+function dinding() {
+  cx.fillStyle = '#4a5a52';
+  cx.fillRect(0, 0, W, 20); cx.fillRect(0, H - 20, W, 20); cx.fillRect(0, 0, 20, H); cx.fillRect(W - 20, 0, 20, H);
+  ZON.forEach(z => {
+    const py = z.atas ? z.y - 4 : z.y + z.h - 4;
+    cx.fillRect(z.x, py, z.pintu[0] - z.x, 8); cx.fillRect(z.pintu[1], py, z.x + z.w - z.pintu[1], 8);
+    if (z.x + z.w < W - 20) cx.fillRect(z.x + z.w - 4, z.y, 8, z.h);
+    // label zon
+    cx.font = '600 13px Inter, sans-serif'; cx.fillStyle = '#3c4943';
+    const ly = z.y + (z.atas ? 30 : 22);
+    cx.fillText(z.nama, z.x + 16, ly);
+  });
+  // tingkap di dinding atas
+  cx.fillStyle = '#9fc6d8';
+  for (let x = 60; x < W - 60; x += 140) cx.fillRect(x, 4, 70, 8);
+}
+function tumbuhan(x, y, s) {
+  cx.fillStyle = 'rgba(0,0,0,.12)'; cx.beginPath(); cx.ellipse(x + 3, y + 5, 14 * s, 9 * s, 0, 0, 7); cx.fill();
+  cx.fillStyle = '#8a5a3c'; cx.beginPath(); cx.arc(x, y, 10 * s, 0, 7); cx.fill();
+  [['#3f8f5a', -6, -6], ['#2f7a4a', 6, -4], ['#4fa36a', 0, 4], ['#357f50', -4, 6]].forEach(([c, dx, dy]) => { cx.fillStyle = c; cx.beginPath(); cx.arc(x + dx * s, y + dy * s, 9 * s, 0, 7); cx.fill(); });
+}
+function skrinMeja(x, y, w, hidup, warna) {
+  cx.fillStyle = '#2b2f33'; rr(x, y, w, 8, 2); cx.fill();
+  cx.fillStyle = hidup ? warna : '#4a5056'; rr(x + 2, y + 1.5, w - 4, 5, 1); cx.fill();
+  if (hidup) { cx.fillStyle = warna + '33'; cx.beginPath(); cx.ellipse(x + w / 2, y + 14, w * 0.6, 10, 0, 0, 7); cx.fill(); }
+}
+function perabot() {
+  PERABOT.forEach(p => {
+    cx.fillStyle = 'rgba(0,0,0,.10)'; rr(p.x + 4, p.y + 6, p.w, p.h, 8); cx.fill();
+    if (p.jenis === 'whiteboard') { cx.fillStyle = '#fbfbf8'; cx.fillRect(p.x, p.y, p.w, p.h); cx.fillStyle = '#c9ccd0'; cx.fillRect(p.x, p.y + p.h - 2, p.w, 2); return; }
+    if (p.jenis === 'skrin') {
+      cx.fillStyle = '#20262b'; rr(p.x, p.y, p.w, p.h, 3); cx.fill();
+      cx.fillStyle = '#5dcaa5'; for (let i = 0; i < 6; i++) cx.fillRect(p.x + 6 + i * 12, p.y + 3, 8, 4 - (i % 3));
+      cx.font = '600 11px Inter'; cx.fillStyle = '#4a5650'; cx.fillText('Dashboard Manager', p.x - 14, p.y + 26); return;
+    }
+    const kayu = p.jenis === 'mejaBesar' ? '#8b6446' : p.jenis === 'kaunter' ? '#c9c2b4' : p.jenis === 'mejaMesyuarat' ? '#7a5a40' : '#f7f5f0';
+    cx.fillStyle = kayu; rr(p.x, p.y, p.w, p.h, p.jenis === 'mejaBulat' ? 30 : 7); cx.fill();
+    cx.strokeStyle = 'rgba(0,0,0,.08)'; cx.lineWidth = 1.5; cx.stroke();
+    cx.fillStyle = 'rgba(255,255,255,.18)'; rr(p.x + 3, p.y + 3, p.w - 6, 6, 3); cx.fill();
+  });
+  // kerusi mesyuarat
+  TEMPAT.mesyuarat.forEach(([x, y]) => { cx.fillStyle = '#5b6b63'; cx.beginPath(); cx.arc(x, y, 11, 0, 7); cx.fill(); });
+  // meja jabatan: skrin + kerusi
+  AGEN.forEach(a => {
+    const kerja = a.status === 'kerja' && Math.hypot(a.x - a.duduk[0], a.y - a.duduk[1]) < 4;
+    cx.fillStyle = '#39443f'; cx.beginPath(); cx.arc(a.duduk[0], a.duduk[1] + 4, 13, 0, 7); cx.fill();
+    skrinMeja(a.meja[0] - 22, a.meja[1] - 14, 44, kerja, a.warna);
+    cx.fillStyle = '#d9d6cf'; rr(a.meja[0] - 16, a.meja[1] + 4, 32, 8, 2); cx.fill();
+    if (a.zon !== 'cmo') { const k = PERABOT.find(p => p.jenis === 'mejaKosong' && Math.abs(p.x + 50 - a.meja[0]) < 2); skrinMeja(k.x + 28, k.y + 12, 44, false); cx.fillStyle = '#39443f'; cx.beginPath(); cx.arc(k.x + 50, k.y + 68, 12, 0, 7); cx.fill(); }
+  });
+  // meja anda
+  cx.fillStyle = '#39443f'; cx.beginPath(); cx.arc(205, 50, 13, 0, 7); cx.fill();
+  skrinMeja(183, 76, 44, true, '#0f6e56');
+  // kertas kelulusan
+  const n = kelulusan.length;
+  for (let i = 0; i < Math.min(n, 8); i++) { cx.fillStyle = i % 2 ? '#ffffff' : '#f4f1e8'; cx.save(); cx.translate(240 + (i % 2) * 2, 100 - i * 2.2); cx.rotate((i % 3 - 1) * 0.08); cx.fillRect(-11, -8, 22, 16); cx.restore(); }
+  if (n) { cx.fillStyle = '#b8690a'; cx.beginPath(); cx.arc(256, 84, 10, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.font = '700 11px Inter'; cx.textAlign = 'center'; cx.fillText(String(n), 256, 88); cx.textAlign = 'left'; }
+  // anda
+  orang(205, 44, { warna: '#14211b', kulit: '#c99067', rambut: '#1b1510', tudung: null }, 0, 1, false, true);
+  cx.font = '600 11px Inter'; cx.fillStyle = '#3c4943'; cx.fillText('Anda', 226, 48);
+  // hiasan
+  tumbuhan(45, 245, 1); tumbuhan(630, 45, 0.9); tumbuhan(1155, 375, 1); tumbuhan(45, 715, 1); tumbuhan(335, 715, 0.9); tumbuhan(865, 715, 0.9); tumbuhan(1155, 715, 1);
+  cx.fillStyle = '#6b4a35'; rr(950, 58, 30, 20, 4); cx.fill(); cx.fillStyle = '#d8d2c4'; rr(1100, 56, 40, 24, 4); cx.fill();
+}
+function orang(x, y, a, fasa, arah, jalan, duduk) {
+  const bob = jalan ? Math.abs(Math.sin(fasa)) * 2 : 0;
+  cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(x + 2, y + 15, 13, 6, 0, 0, 7); cx.fill();
+  if (jalan) { const s = Math.sin(fasa) * 5; cx.fillStyle = '#2a2f33'; cx.beginPath(); cx.ellipse(x - 5, y + 10 + s, 4, 5, 0, 0, 7); cx.ellipse(x + 5, y + 10 - s, 4, 5, 0, 0, 7); cx.fill(); }
+  // badan (bahu)
+  cx.fillStyle = a.warna; rr(x - 13, y - 4 - bob, 26, 18, 9); cx.fill();
+  cx.fillStyle = 'rgba(255,255,255,.18)'; rr(x - 11, y - 3 - bob, 22, 5, 3); cx.fill();
+  // tangan menaip
+  if (!jalan && duduk) { const t = Math.sin(fasa * 3) * 1.5; cx.fillStyle = a.kulit; cx.beginPath(); cx.arc(x - 8, y + 14 + t, 3.5, 0, 7); cx.arc(x + 8, y + 14 - t, 3.5, 0, 7); cx.fill(); }
+  // kepala
+  const hy = y - 12 - bob;
+  if (a.tudung) {
+    cx.fillStyle = a.tudung; cx.beginPath(); cx.arc(x, hy + 1, 12, 0, 7); cx.fill();
+    cx.beginPath(); cx.moveTo(x - 12, hy + 2); cx.quadraticCurveTo(x, hy + 20, x + 12, hy + 2); cx.fill();
+    cx.fillStyle = a.kulit; cx.beginPath(); cx.ellipse(x, hy + 3, 6.5, 7, 0, 0, 7); cx.fill();
+  } else {
+    cx.fillStyle = a.kulit; cx.beginPath(); cx.arc(x, hy, 10, 0, 7); cx.fill();
+    cx.fillStyle = a.rambut; cx.beginPath(); cx.arc(x, hy - 1.5, 10, Math.PI * 1.05, Math.PI * 1.95); cx.fill();
+    cx.beginPath(); cx.ellipse(x - arah * 2, hy - 6, 8, 4, 0, 0, 7); cx.fill();
+  }
+}
+const diletak = [];
+function belon(a) {
+  const teks = a.teks.length > 34 ? a.teks.slice(0, 33) + '…' : a.teks;
+  cx.font = '500 12px Inter, sans-serif';
+  const w = cx.measureText(teks).width + 22, h = 24;
+  let bx = a.x - w / 2, by = a.y - 54;
+  bx = Math.max(24, Math.min(W - 24 - w, bx)); if (by < 24) by = a.y + 22;
+  for (let k = 0; k < 6; k++) { const lang = diletak.find(q => bx < q[0] + q[2] && bx + w > q[0] && by < q[1] + h + 2 && by + h + 2 > q[1]); if (!lang) break; by = lang[1] - h - 4; }
+  diletak.push([bx, by, w]);
+  cx.fillStyle = 'rgba(0,0,0,.12)'; rr(bx + 2, by + 3, w, h, 12); cx.fill();
+  cx.fillStyle = a.status === 'tunggu' ? '#fff4e2' : a.status === 'senggang' ? '#f2f4f2' : '#ffffff'; rr(bx, by, w, h, 12); cx.fill();
+  cx.strokeStyle = a.warna; cx.lineWidth = pilihan === a ? 2 : 1; cx.stroke();
+  if (by < a.y) { cx.fillStyle = cx.strokeStyle; cx.beginPath(); cx.moveTo(a.x - 5, by + h); cx.lineTo(a.x + 5, by + h); cx.lineTo(a.x, by + h + 6); cx.fill(); }
+  cx.fillStyle = a.warna; cx.beginPath(); cx.arc(bx + 11, by + h / 2, 3.5, 0, 7); cx.fill();
+  cx.fillStyle = a.status === 'senggang' ? '#7d8782' : '#1d2621'; cx.fillText(teks, bx + 19, by + 16);
+}
+function lukis() {
+  lantai(); perabot(); dinding();
+  const urut = AGEN.slice().sort((p, q) => p.y - q.y);
+  urut.forEach(a => {
+    const duduk = a.status !== 'jalan' && Math.hypot(a.x - a.duduk[0], a.y - a.duduk[1]) < 4;
+    orang(a.x, a.y, a, a.fasa, a.arah, a.laluan.length > 0, duduk && a.status === 'kerja');
+    cx.font = '600 11px Inter'; cx.fillStyle = '#26302b'; cx.textAlign = 'center'; cx.fillText(a.nama.replace('Agent ', ''), a.x, a.y + 30); cx.textAlign = 'left';
+  });
+  diletak.length = 0;
+  urut.slice().reverse().forEach(a => belon(a));
+}
+
+
+/* ---------- Panel ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ini = a => a.nama.replace('Agent ', '').split(/[\s/]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const LBL = { kerja: 'Bekerja', jalan: 'Berjalan', tunggu: 'Tunggu kelulusan', senggang: 'Senggang' };
+const NAMA = { cmo: 'CMO', orh: 'Outreach', hyb: 'SSG / HYB', suloh: 'SuLoh', mm: 'Multimedia', anda: 'Anda', sistem: 'Sistem' };
+const WARNA = Object.fromEntries(AGEN.map(a => [a.id, a.warna]));
+const JENIS = { mula: 'mula', siap: 'siap', hantar_kelulusan: 'hantar untuk kelulusan', rehat: 'rehat', lulus: 'luluskan', pinda: 'minta pinda', nota: '' };
+function masa(t) { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function bila(t) { const m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'baru tadi' : m < 60 ? m + ' minit lalu' : m < 1440 ? Math.round(m / 60) + ' jam lalu' : Math.round(m / 1440) + ' hari lalu'; }
+function lukisPasukan() {
+  document.getElementById('pasukan').innerHTML = AGEN.map((a, i) =>
+    `<button class="agen${pilihan === a ? ' pilih' : ''}" data-i="${i}"><span class="av" style="background:${a.warna}">${ini(a)}</span><span><b>${esc(a.nama)}</b><small>${esc(a.teks)}</small></span><span class="st ${a.status}">${LBL[a.status]}</span></button>`).join('');
+  document.querySelectorAll('.agen').forEach(b => b.onclick = () => pilih(AGEN[+b.dataset.i]));
+  lukisButiran();
+}
+function lukisButiran() {
+  const el = document.getElementById('butiran');
+  const sedangTaip = document.activeElement && document.activeElement.id === 't-arahan';
+  const draf = document.getElementById('t-arahan') ? document.getElementById('t-arahan').value : '';
+  if (sedangTaip || draf) { if (pilihan && el.dataset.agent === pilihan.id) return; }
+  el.dataset.agent = pilihan ? pilihan.id : '';
+  if (!pilihan) { el.className = ''; el.innerHTML = ''; return; }
+  const a = pilihan, rekod = suapan.filter(s => s.agent === a.id).slice(0, 6);
+  el.className = 'on';
+  el.innerHTML = `<h2><span class="av" style="background:${a.warna}">${ini(a)}</span>${esc(a.nama)}</h2><div class="nota">${esc(a.jab)}</div>
+    <div style="margin-top:10px;font-size:13.5px;font-weight:600">${esc(a.teks)}</div>
+    ${a.e ? `<div class="nota">Rekod terakhir ${esc(bila(a.e.created_at))}</div>` : '<div class="nota">Belum ada rekod aktiviti dalam 7 hari.</div>'}
+    ${rekod.length ? `<ol>${rekod.map(r => `<li>${esc(masa(r.created_at))} · ${esc(JENIS[r.jenis] || r.jenis)} ${esc(r.tugasan)}</li>`).join('')}</ol>` : ''}
+    ${peranan === 'manager' ? `<form class="arahan-borang" id="f-arahan">
+      <label for="t-arahan">Arahan kepada ${esc(a.nama)}</label>
+      ${AKTIF.includes(a.id) ? '' : '<div class="nota" style="margin-bottom:6px">Agent ini belum ada skill. Arahan akan disimpan dan dijalankan bila agent diaktifkan.</div>'}
+      ${(CADANGAN[a.id] || []).length ? `<div class="cad-arahan">${CADANGAN[a.id].map(c => `<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      <textarea id="t-arahan" maxlength="2000" placeholder="Contoh: semak agensi kerajaan yang senyap lebih 14 hari dan sediakan draf follow-up"></textarea>
+      <button type="submit" id="b-arahan">Hantar arahan</button>
+      <div class="msj" id="msj-arahan" role="status">Dijalankan pada larian agent seterusnya (setiap pagi hari kerja), atau taip "jalankan arahan AI Office" dalam Claude untuk segera.</div>
+    </form>` : ''}`;
+  const f = document.getElementById('f-arahan');
+  if (f) {
+    f.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const t = document.getElementById('t-arahan'); t.value = b.dataset.c; t.focus(); });
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const t = document.getElementById('t-arahan'), m = document.getElementById('msj-arahan'), b = document.getElementById('b-arahan');
+      const teks = t.value.trim();
+      if (teks.length < 3) { m.textContent = 'Tulis arahan dahulu.'; m.style.color = 'var(--bad)'; t.focus(); return; }
+      b.disabled = true; m.style.color = ''; m.textContent = 'Menyimpan…';
+      const { error } = await sb.rpc('ai_beri_arahan', { p_agent: a.id, p_arahan: teks });
+      b.disabled = false;
+      if (error) { m.style.color = 'var(--bad)'; m.textContent = 'Gagal: ' + error.message; return; }
+      t.value = ''; m.textContent = 'Arahan disimpan.';
+      tarik();
+    };
+  }
+}
+const LBL_ARAHAN = { baru: 'Menunggu', sedang: 'Sedang dibuat', siap: 'Siap', gagal: 'Gagal', batal: 'Dibatalkan' };
+function lukisArahan() {
+  const aktif = arahan.filter(x => x.status === 'baru' || x.status === 'sedang');
+  document.getElementById('n-arahan').textContent = aktif.length;
+  const el = document.getElementById('arahan');
+  if (!arahan.length) { el.innerHTML = '<p class="kosong">Belum ada arahan. Klik mana-mana agent untuk beri arahan.</p>'; return; }
+  el.innerHTML = arahan.slice(0, 10).map(x => `<div class="arh" data-id="${esc(x.id)}"><div>${esc(x.arahan)}</div>
+    <div class="m"><b style="color:${WARNA[x.agent] || 'inherit'}">${esc(NAMA[x.agent] || x.agent)}</b><span class="st ${esc(x.status)}">${LBL_ARAHAN[x.status] || esc(x.status)}</span><span>${esc(bila(x.created_at))}</span>${x.status === 'baru' && peranan === 'manager' ? '<button type="button">Batal</button>' : ''}</div>
+    ${x.hasil ? `<div class="hasil">${esc(x.hasil)}</div>` : ''}</div>`).join('');
+  el.querySelectorAll('.arh button').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await sb.rpc('ai_batal_arahan', { p_id: b.closest('.arh').dataset.id });
+    if (error) { b.disabled = false; setMod('ralat', 'Gagal batal: ' + error.message); return; }
+    tarik();
+  });
+}
+function lukisLulus() {
+  document.getElementById('n-lulus').textContent = kelulusan.length;
+  const el = document.getElementById('lulus');
+  if (!kelulusan.length) { el.innerHTML = '<p class="kosong">Belum ada kerja yang menunggu kelulusan.</p>'; return; }
+  const boleh = peranan === 'manager';
+  el.innerHTML = kelulusan.map(k => `<div class="lulus" data-id="${esc(k.id)}"><p>${esc(k.tajuk)}</p><small>${esc(NAMA[k.agent] || k.agent)} · ${esc(bila(k.created_at))}</small>
+    ${k.butiran ? `<div class="nota" style="margin-top:6px">${esc(k.butiran)}</div>` : ''}
+    ${/^https:\/\//.test(k.pautan || '') ? `<div><a href="${esc(k.pautan)}" target="_blank" rel="noopener">Buka draf</a></div>` : ''}
+    ${boleh ? `<div class="b"><button class="ya" data-k="lulus">Lulus</button><button data-k="pinda">Minta pinda</button></div>` : ''}</div>`).join('');
+  el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => putus(b));
+}
+async function putus(b) {
+  const kad = b.closest('.lulus'), id = kad.dataset.id, st = b.dataset.k;
+  let nota = null;
+  if (st === 'pinda') {
+    let ta = kad.querySelector('textarea');
+    if (!ta) { ta = document.createElement('textarea'); ta.placeholder = 'Apa yang perlu dipinda?'; kad.insertBefore(ta, kad.querySelector('.b')); ta.focus(); return; }
+    nota = ta.value.trim();
+    if (!nota) { ta.focus(); ta.placeholder = 'Tulis apa yang perlu dipinda dahulu'; return; }
+  }
+  kad.querySelectorAll('button').forEach(x => x.disabled = true);
+  const { error } = await sb.rpc('ai_putus', { p_id: id, p_status: st, p_nota: nota });
+  if (error) { kad.querySelectorAll('button').forEach(x => x.disabled = false); setMod('ralat', 'Gagal simpan keputusan: ' + error.message); return; }
+  tarik();
+}
+function lukisSuapan() {
+  document.getElementById('suapan').innerHTML = suapan.length ? suapan.slice(0, 14).map(s =>
+    `<li><time>${esc(masa(s.created_at))}</time><span><b style="color:${WARNA[s.agent] || 'inherit'}">${esc(NAMA[s.agent] || s.agent)}</b> ${esc(JENIS[s.jenis] || '')}${JENIS[s.jenis] ? ': ' : ''}${esc(s.tugasan)}</span></li>`).join('')
+    : '<li><time></time><span class="kosong">Belum ada aktiviti direkod.</span></li>';
+}
+function pilih(a) { pilihan = pilihan === a ? null : a; lukisPasukan(); }
+function setMod(jenis, teks) { const m = document.getElementById('mod'); m.className = 'mod ' + jenis; m.textContent = teks; }
+
+/* ---------- Tarik data ---------- */
+let gagal = 0, pemasa = null;
+async function tarik() {
+  clearTimeout(pemasa);
+  const { data, error } = await sb.rpc('ai_keadaan');
+  if (error) {
+    gagal++;
+    if (/tiada akses/.test(error.message)) { setMod('ralat', 'Akaun ini belum dibenarkan'); return; }
+    setMod('ralat', gagal < 3 ? 'Pangkalan data sedang dibangunkan…' : 'Tiada sambungan, cuba semula');
+    pemasa = setTimeout(tarik, Math.min(60000, 5000 * gagal)); return;
+  }
+  gagal = 0; peranan = data.saya;
+  kelulusan = data.lulus || []; suapan = data.suapan || []; arahan = data.arahan || [];
+  const semasa = Object.fromEntries((data.semasa || []).map(e => [e.agent, e]));
+  AGEN.forEach(a => {
+    const e = semasa[a.id] || null, id = e ? e.id : null;
+    if (id !== a.idAkhir || !mulaSedia) { terapkan(a, e, mulaSedia); a.idAkhir = id; }
+    else if (a.e && a.e.jenis === 'hantar_kelulusan' && !a.laluan.length) terapkan(a, a.e, false);
+  });
+  mulaSedia = true;
+  lukisPasukan(); lukisLulus(); lukisSuapan(); lukisArahan();
+  setMod('live', 'Live · ' + masa(data.masa));
+  pemasa = setTimeout(tarik, document.hidden ? 60000 : 12000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && mulaSedia) tarik(); });
+
+/* ---------- Log masuk ---------- */
+const fm = document.getElementById('f-masuk'), msj = document.getElementById('msj-masuk');
+fm.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const emel = document.getElementById('emel').value.trim(), b = document.getElementById('b-masuk');
+  b.disabled = true; msj.className = 'msj'; msj.textContent = 'Menghantar…';
+  const { error } = await sb.auth.signInWithOtp({ email: emel, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
+  b.disabled = false;
+  if (error) { msj.className = 'msj ralat'; msj.textContent = 'Tak berjaya: ' + error.message; return; }
+  msj.textContent = 'Semak emel anda dan tekan pautan log masuk. Halaman ini boleh ditutup.';
+});
+document.getElementById('b-keluar').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+document.getElementById('b-muat').onclick = () => tarik();
+let dahMula = false;
+function mula(sesi) {
+  document.getElementById('masuk').classList.toggle('tutup', !!sesi);
+  if (sesi && !dahMula) { dahMula = true; tarik(); }
+}
+sb.auth.getSession().then(({ data }) => mula(data.session));
+sb.auth.onAuthStateChange((_e, sesi) => mula(sesi));
+
+/* ---------- Interaksi & gelung ---------- */
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  const a = AGEN.find(q => Math.hypot(q.x - x, q.y - y) < 26);
+  if (a) pilih(a);
+});
+function saiz() { const d = Math.min(window.devicePixelRatio || 1, 2); cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+saiz(); window.addEventListener('resize', saiz);
+const kurang = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let akhir = performance.now();
+function gelung(t) {
+  const dt = Math.min((t - akhir) / 1000, 0.1); akhir = t;
+  if (!document.hidden) kemasKini(dt * (kurang ? 0.5 : 1));
+  lukis();
+  requestAnimationFrame(gelung);
+}
+lukisPasukan(); lukisLulus(); lukisSuapan();
+requestAnimationFrame(gelung);
+}
+</script>
+</body>
+</html>
