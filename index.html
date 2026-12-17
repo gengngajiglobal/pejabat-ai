@@ -817,9 +817,15 @@ function lukisArahan() {
   document.getElementById('n-arahan').textContent = aktif.length;
   const el = document.getElementById('arahan');
   if (!arahan.length) { el.innerHTML = '<p class="kosong">Belum ada arahan. Klik mana-mana agent untuk beri arahan.</p>'; return; }
-  el.innerHTML = arahan.slice(0, 10).map(x => `<div class="arh" data-id="${esc(x.id)}"><div>${esc(x.arahan)}</div>
-    <div class="m"><b style="color:${WARNA[x.agent] || 'inherit'}">${esc(NAMA[x.agent] || x.agent)}</b><span class="st ${esc(x.status)}">${LBL_ARAHAN[x.status] || esc(x.status)}</span><span>${esc(bila(x.created_at))}</span>${x.status === 'baru' && peranan === 'manager' ? '<button type="button">Batal</button>' : ''}</div>
-    ${x.hasil ? `<div class="hasil${hasilBuka.has(x.id) ? ' buka' : ''}" title="Klik untuk baca penuh">${esc(x.hasil)}</div>` : ''}</div>`).join('');
+  el.innerHTML = arahan.slice(0, 10).map(x => {
+    const [teks, pakej] = String(x.arahan || '').split('\n\n[Pakej dari agent-api]');
+    // agent-api ambil arahan dalam beberapa saat; yang masih 'baru' selepas itu sedang menunggu larian pagi
+    const pagi = x.status === 'baru' && (pakej !== undefined || Date.now() - new Date(x.created_at).getTime() > 120000);
+    const lbl = pagi ? 'Tunggu larian pagi' : (LBL_ARAHAN[x.status] || esc(x.status));
+    return `<div class="arh" data-id="${esc(x.id)}"><div>${esc(teks)}</div>
+    <div class="m"><b style="color:${WARNA[x.agent] || 'inherit'}">${esc(NAMA[x.agent] || x.agent)}</b><span class="st ${esc(x.status)}"${pagi ? ' title="Perlukan Canva, Sheets, carian web atau Metricool. Dibuat pada larian pagi hari bekerja (8:34)."' : ''}>${lbl}</span>${pakej !== undefined ? '<span>ada draf dari agent</span>' : ''}<span>${esc(bila(x.created_at))}</span>${x.status === 'baru' && peranan === 'manager' ? '<button type="button">Batal</button>' : ''}</div>
+    ${x.hasil ? `<div class="hasil${hasilBuka.has(x.id) ? ' buka' : ''}" title="Klik untuk baca penuh">${esc(x.hasil)}</div>` : ''}</div>`;
+  }).join('');
   el.querySelectorAll('.hasil').forEach(h => h.onclick = () => { const id = h.closest('.arh').dataset.id; h.classList.toggle('buka') ? hasilBuka.add(id) : hasilBuka.delete(id); });
   el.querySelectorAll('.arh button').forEach(b => b.onclick = async () => {
     b.disabled = true;
