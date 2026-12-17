@@ -1,6 +1,6 @@
 ---
 name: "jalankan-arahan-ai-office"
-description: "Jalankan arahan tertunggak dari Pejabat AI GNG (GNG-Hub) untuk agent CMO, Outreach, HYB dan Multimedia. Guna bila manager kata 'jalankan arahan AI Office' atau semasa larian berjadual."
+description: "Jalankan arahan tertunggak dari Pejabat AI GNG (GNG-Hub) untuk agent CMO, Outreach, HYB, Multimedia dan SuLoh. Guna bila manager kata 'jalankan arahan AI Office' atau semasa larian berjadual."
 ---
 
 # Jalankan arahan AI Office
@@ -13,15 +13,17 @@ Manager memberi arahan kepada agent melalui Pejabat AI (https://gengngajiglobal.
    - `cmo`, skill `cmo-gng`
    - `orh`, skill `outreach-gng`
    - `hyb`, skill `hyb-gng` (baca dan lapor sahaja; jawapan angka terus dalam `hasil`)
-   - `mm`, skill `mm-gng` (draf design dalam Canva). Jalankan `mm` selepas `cmo`, supaya brief yang CMO serahkan dalam larian yang sama turut dibuat.
+   - `suloh`, skill `suloh-gng` (draf WA follow-up surau, laporan pipeline dan hasil; CRM SuLoh di projek Suloh CRM melalui connector "Suloh Supabase")
+   - `mm`, skill `mm-gng` (draf design dalam Canva). Jalankan `mm` paling akhir, selepas `cmo` dan `suloh`, supaya brief yang diserahkan dalam larian yang sama turut dibuat.
 3. **Kerja susulan dahulu**, ikut bahagian "Sebelum mula setiap larian" dalam skill agent:
    - item `pinda` dalam 7 hari: baiki ikut `nota_anda` dan hantar semula untuk kelulusan;
    - untuk `orh`: item yang diluluskan tetapi PRM belum dikemas kini (`select * from ai_lulus_belum_prm('orh');`): rekod interaksi dan tarikh follow-up baru dalam Outreach-PRM, kemudian `ai_tanda_prm`.
+   - untuk `suloh`: `select * from ai_lulus_belum_prm('suloh');`: rekod interaksi WhatsApp dan gerakkan fasa dalam CRM SuLoh (ikut skill `suloh-gng`), kemudian `ai_tanda_prm`.
 4. **Arahan baru**: `select * from ai_ambil_arahan('<agent>');` Fungsi ini menanda arahan sebagai `sedang` dan memulangkan senarainya. Untuk setiap arahan:
    - Muatkan skill agent itu dan ikut semua peraturannya, termasuk log aktiviti (`ai_log`) dan hantar kelulusan (`ai_hantar_kelulusan`, dengan nombor WhatsApp, teks dan id projek bila ada).
    - Bila selesai: `select ai_siap_arahan('<id>','siap','<hasil 1-3 ayat: apa yang dibuat dan apa yang menunggu kelulusan>');`
    - Kalau tak boleh dibuat (data tiada, arahan kabur, di luar had kuasa): `select ai_siap_arahan('<id>','gagal','<sebab dan apa yang manager perlu jelaskan>');` Jangan meneka arahan yang kabur.
-5. Arahan untuk `suloh` belum ada skill: jangan ambil. Sebut bilangannya dalam laporan: `select count(*) from ai_arahan where status='baru' and agent='suloh';`
+5. Semua agent (cmo, orh, hyb, suloh, mm) kini ada skill.
 6. Agent boleh serahkan kerja kepada agent lain dengan `ai_serah_arahan(dari, kepada, arahan)`; arahan itu bermula `[Dari ...]` dan dikira dalam had 8 arahan.
 
 ## Had
@@ -35,5 +37,4 @@ Ringkas, dalam Bahasa Melayu Malaysia:
 - arahan yang siap (agent, arahan, hasil)
 - arahan yang gagal dan sebabnya
 - bilangan item baru dalam peti kelulusan, dengan pautan https://gengngajiglobal.github.io/pejabat-ai/
-- arahan yang tertunggak untuk agent yang belum ada skill
 Kalau tiada apa-apa untuk dibuat, tamatkan dengan satu ayat sahaja.
