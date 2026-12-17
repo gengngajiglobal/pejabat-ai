@@ -234,7 +234,7 @@ a.wa:hover{background:#4ADE80}
 <nav class="tabbar" id="tabbar" aria-label="Menu">
   <button data-t="pejabat" class="on"><span class="ik ik-pejabat"></span>Pejabat</button>
   <button data-t="lulus"><span class="ik ik-lulus"></span>Kelulusan<b class="lencana" id="t-lulus" hidden>0</b></button>
-  <button data-t="arahan"><span class="ik ik-arahan"></span>Arahan<b class="lencana biru" id="t-arahan" hidden>0</b></button>
+  <button data-t="arahan"><span class="ik ik-arahan"></span>Arahan<b class="lencana biru" id="lb-arahan" hidden>0</b></button>
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -757,7 +757,7 @@ function masa(t) { const d = new Date(t); return String(d.getHours()).padStart(2
 function bila(t) { const m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'baru tadi' : m < 60 ? m + ' minit lalu' : m < 1440 ? Math.round(m / 60) + ' jam lalu' : Math.round(m / 1440) + ' hari lalu'; }
 function lukisStat() {
   const lb = (id, n) => { const el = document.getElementById(id); if (el) { el.textContent = n; el.hidden = !n; } };
-  lb('t-lulus', kelulusan.length + sedia.length); lb('t-arahan', arahan.filter(x => x.status === 'baru' || x.status === 'sedang').length);
+  lb('t-lulus', kelulusan.length + sedia.length); lb('lb-arahan', arahan.filter(x => x.status === 'baru' || x.status === 'sedang').length);
   const set = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
   set('s-aktif', AGEN.filter(a => a.status !== 'senggang').length); set('s-lulus', kelulusan.length); set('s-sedia', sedia.length);
   set('s-arahan', arahan.filter(x => x.status === 'baru' || x.status === 'sedang').length);
