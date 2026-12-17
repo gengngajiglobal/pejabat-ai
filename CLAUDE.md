@@ -16,7 +16,7 @@ Bahasa: semua teks UI dan komunikasi dalam Bahasa Melayu Malaysia (bukan Indones
 | Bot Telegram | Edge Function `telegram-bot` di GNG-Hub (verify_jwt false). Sumber: `supabase/functions/telegram-bot/index.ts` | Bot @GengNgajiGlobal_Bot. Token dalam secret `TELEGRAM_BOT_TOKEN` (diset manual oleh manager, jangan minta token dalam chat) |
 | CRM Outreach | Supabase **Outreach-PRM**, project id `uvshsmtwklurmkoobdwq` | orgs, contacts, projects, interactions, documents, meetings, tasks |
 | Agent | Skill Claude: `cmo-gng`, `outreach-gng`, `hyb-gng`, `jalankan-arahan-ai-office` | Larian berjadual "Jalankan arahan AI Office", hari bekerja 8:34 pagi (Asia/Kuala_Lumpur). Sumber `hyb-gng` dan `jalankan-arahan-ai-office` dalam `skills/`; selepas ubah, zip dan upload semula ke claude.ai |
-| CRM HYB | Repo `gengngajiglobal/hyb-crm`, Supabase projek lain (`upslgwnkqwuswlcnrdot`, tiada dalam connector) | Agent HYB baca Sheet "CRM HYB Salinan (baca sahaja)" (backup setiap malam) dan kira dengan `skills/hyb-gng/kutipan_hyb.py`, formula sama dengan `kira()` dalam `app.js` CRM |
+| CRM HYB | Repo `gengngajiglobal/hyb-crm`, Supabase projek lain (`upslgwnkqwuswlcnrdot`, tiada dalam connector) | Agent HYB baca Sheet "CRM HYB Salinan (baca sahaja)" (backup setiap malam) dan kira dengan `skills/hyb-gng/kutipan_hyb.py`, formula sama dengan `kira()` dalam `app.js` CRM. Disahkan sama dengan dashboard CRM untuk Nov 2026 (17/12/2026) |
 
 Agent id: `cmo` (CMO), `orh` (Outreach, ketua Khalaf), `hyb` (SSG/HYB, ketua Ridzwan), `suloh` (SuLoh, ketua Ashrif), `mm` (Multimedia, ketua Sarada). Yang aktif: `cmo`, `orh`, `hyb` (HYB baca dan lapor sahaja). Nilai lain dalam `ai_aktiviti.agent`: `anda`, `sistem`.
 
