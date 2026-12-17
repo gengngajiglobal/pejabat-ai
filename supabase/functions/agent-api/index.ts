@@ -124,13 +124,11 @@ async function urusArahan(id: string) {
       return;
     }
     if (k.gagal) {
-      await rpc("ai_siap_arahan", { p_id: id, p_status: "gagal", p_hasil: `Perlu penjelasan: ${k.gagal}` });
-      await log(ag.id, "siap", a.arahan);
+      await rpc("ai_siap_arahan", { p_id: id, p_status: "gagal", p_hasil: `Perlu penjelasan: ${k.gagal}` });  // ai_siap_arahan sendiri dah rekod aktiviti
       return;
     }
     if (!jawapan) jawapan = k.item ? `${k.item} item dihantar untuk kelulusan.` : "Arahan diproses tetapi tiada jawapan; semak semula arahan.";
-    await rpc("ai_siap_arahan", { p_id: id, p_status: "siap", p_hasil: jawapan.slice(0, 1200) });
-    await log(ag.id, "siap", a.arahan);
+    await rpc("ai_siap_arahan", { p_id: id, p_status: "siap", p_hasil: jawapan.slice(0, 1200) });  // ai_siap_arahan sendiri dah rekod aktiviti
   } catch (e) {
     console.error("arahan", e);
     // Biar larian harian cuba semula

@@ -204,7 +204,7 @@ a.wa:hover{background:#4ADE80}
     <section data-tab="arahan"><h2>Arahan anda <span class="n" id="n-arahan">0</span></h2><div id="arahan"><p class="kosong">Klik mana-mana agent untuk beri arahan.</p></div></section>
     <section data-tab="pasukan" class="d-sahaja"><h2>Pasukan</h2><div id="pasukan"></div></section>
     <section data-tab="pejabat"><h2>Aktiviti terkini</h2><ul id="suapan"></ul></section>
-    <section data-tab="pejabat" class="d-sahaja"><p class="nota">Watak bergerak ikut rekod aktiviti yang agent tulis ke GNG-Hub. Agent yang tiada aktiviti dalam 8 jam duduk senggang di meja.</p></section>
+    <section data-tab="pejabat" class="d-sahaja"><p class="nota">Watak bergerak ikut rekod aktiviti yang agent tulis ke GNG-Hub. Agent yang tiada aktiviti dalam 8 jam duduk senggang di meja. Isnin hingga Jumaat: taklimat di bilik mesyuarat 8:45 pagi, rehat di pantri 1:00 petang bagi yang tiada tugas. Agent yang serah kerja bertemu di bilik mesyuarat.</p></section>
   </aside>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Menu">
@@ -243,7 +243,7 @@ const AGEN = [
 ];
 const TEMPAT = {
   kelulusan: [205, 185], dashboard: [600, 300], mesyuarat: [[372, 150], [450, 100], [530, 100], [612, 150], [450, 202], [530, 202]],
-  pantri: [[1000, 150], [1060, 170], [1110, 140]], mmMeja: [1035, 505], whiteboard: [372, 92]
+  pantri: [[1060, 170], [1010, 215], [1110, 215], [985, 125], [1135, 125]], mmMeja: [1035, 505], whiteboard: [372, 92]
 };
 AGEN.forEach(a => { a.duduk = [a.meja[0], a.meja[1] + 42]; });
 
@@ -327,7 +327,7 @@ function koordinat(k, a) {
   if (k === 'meja') return a.duduk;
   if (k.startsWith('agen:')) { const b = AGEN.find(x => x.id === k.slice(5)); if (b) return [b.duduk[0] + 34, b.duduk[1] - 4]; }
   if (k === 'mesyuarat') return TEMPAT.mesyuarat[AGEN.indexOf(a) % 6];
-  if (k === 'pantri') return TEMPAT.pantri[AGEN.indexOf(a) % 3];
+  if (k === 'pantri') return TEMPAT.pantri[AGEN.indexOf(a) % TEMPAT.pantri.length];
   if (k === 'mmMeja') return a.id === 'mm' ? a.duduk : [TEMPAT.mmMeja[0] - 60, TEMPAT.mmMeja[1] + 40];
   return TEMPAT[k] || a.duduk;
 }
@@ -336,10 +336,41 @@ function jalanKe(a, sasaran, segera) {
   if (Math.hypot(a.x - sasaran[0], a.y - sasaran[1]) < 6) { a.laluan = []; return; }
   a.laluan = laluan([a.x, a.y], sasaran);
 }
+/* Acara berjadual (waktu Malaysia, Isnin-Jumaat) dan pertemuan serah kerja. Animasi sahaja, tiada kos API.
+   8:45-9:00 pagi: semua ke bilik mesyuarat (taklimat). 1:00-2:00 petang: agent tanpa tugas ke pantri.
+   Serah kerja antara agent: pengirim dan penerima bertemu di bilik mesyuarat selama SERAH_MINIT. */
+const SERAH_MINIT = 3, ID_NAMA = { 'CMO': 'cmo', 'Outreach': 'orh', 'SSG / HYB': 'hyb', 'SuLoh': 'suloh', 'Multimedia': 'mm' };
+function dariSerah(x) { const m = /^\[Dari ([^\]]+)\]/.exec(x.arahan || ''); return m ? ID_NAMA[m[1]] : null; }
+function acara(a) {
+  const m = new Date(Date.now() + 8 * 3600e3), hari = m.getUTCDay(), t = m.getUTCHours() * 60 + m.getUTCMinutes();
+  const kerja = hari >= 1 && hari <= 5;
+  if (kerja && t >= 525 && t < 540) return { kunci: 'taklimat', ke: 'mesyuarat', status: 'kerja', teks: 'Taklimat pagi', paksa: true };
+  const s = arahan.find(x => x.sumber === 'agen' && Date.now() - new Date(x.created_at).getTime() < SERAH_MINIT * 60000 && (x.agent === a.id || dariSerah(x) === a.id));
+  if (s) {
+    const terima = s.agent === a.id, lain = terima ? dariSerah(s) : s.agent;
+    return { kunci: 'serah:' + s.id, ke: 'mesyuarat', status: 'kerja', teks: (terima ? 'Terima kerja dari ' : 'Serah kerja kepada ') + (NAMA[lain] || lain || 'agent lain'), paksa: true };
+  }
+  if (kerja && t >= 780 && t < 840) return { kunci: 'makan', ke: 'pantri', status: 'senggang', teks: hari === 5 ? 'Rehat Jumaat' : 'Rehat makan tengah hari', paksa: false };
+  return null;
+}
+function pergi(a, tujuan, status, teks, baru) {
+  if (baru && Math.hypot(a.x - tujuan[0], a.y - tujuan[1]) > 6) { a.status = 'jalan'; a.teks = teks; jalanKe(a, tujuan); a.lepas = () => { a.status = status; }; }
+  else { a.status = status; a.teks = teks; jalanKe(a, tujuan, !baru); a.lepas = null; }
+}
+function semakAcara() {
+  if (!mulaSedia) return;
+  let ubah = false;
+  AGEN.forEach(a => { const ac = acara(a); if ((ac ? ac.kunci : null) !== a.acara) { terapkan(a, a.e, true); ubah = true; } });
+  if (ubah) lukisPasukan();
+}
+setInterval(semakAcara, 15000);
 function terapkan(a, e, baru) {
   a.e = e;
   const umur = e ? (Date.now() - new Date(e.created_at).getTime()) / 3600000 : 99;
-  if (!e || umur > SENGGANG_JAM || ['siap', 'lulus', 'pinda', 'nota'].includes(e.jenis)) {
+  const lapang = !e || umur > SENGGANG_JAM || ['siap', 'lulus', 'pinda', 'nota'].includes(e.jenis);
+  const ac = acara(a); a.acara = ac ? ac.kunci : null;
+  if (ac && (ac.paksa || lapang)) { pergi(a, koordinat(ac.ke, a), ac.status, ac.teks, baru); return; }
+  if (lapang) {
     a.status = 'senggang'; a.teks = e && e.jenis === 'siap' && umur <= SENGGANG_JAM ? 'Siap: ' + e.tugasan : 'Senggang';
     jalanKe(a, a.duduk, !baru); a.lepas = null; return;
   }
@@ -759,11 +790,27 @@ function lukisLulus() {
   const el = document.getElementById('lulus');
   if (!kelulusan.length) { el.innerHTML = '<p class="kosong">Belum ada kerja yang menunggu kelulusan.</p>'; return; }
   const boleh = peranan === 'manager';
+  // Simpan nota pinda yang sedang ditaip supaya poll 12 saat tak padamkannya
+  const draf = {}; let fokus = null, kursor = 0;
+  el.querySelectorAll('.lulus textarea').forEach(t => {
+    const id = t.closest('.lulus').dataset.id; draf[id] = t.value;
+    if (document.activeElement === t) { fokus = id; kursor = t.selectionStart; }
+  });
   el.innerHTML = kelulusan.map(k => `<div class="lulus" data-id="${esc(k.id)}"><p>${esc(k.tajuk)}</p><small>${esc(NAMA[k.agent] || k.agent)} · ${esc(bila(k.created_at))}</small>
     ${k.butiran ? `<div class="nota" style="margin-top:6px">${esc(k.butiran)}</div>` : ''}
     ${/^https:\/\//.test(k.pautan || '') ? `<div><a href="${esc(k.pautan)}" target="_blank" rel="noopener">Buka draf</a></div>` : ''}
     ${boleh ? `<div class="b"><button class="ya" data-k="lulus">Lulus</button><button data-k="pinda">Minta pinda</button></div>` : ''}</div>`).join('');
   el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => putus(b));
+  for (const [id, nilai] of Object.entries(draf)) {
+    const kad = [...el.querySelectorAll('.lulus')].find(k => k.dataset.id === id);
+    if (!kad) continue;
+    const ta = buatNotaPinda(kad); ta.value = nilai;
+    if (fokus === id) { ta.focus(); ta.setSelectionRange(kursor, kursor); }
+  }
+}
+function buatNotaPinda(kad) {
+  const ta = document.createElement('textarea'); ta.placeholder = 'Apa yang perlu dipinda?';
+  kad.insertBefore(ta, kad.querySelector('.b')); return ta;
 }
 function lukisSedia() {
   const sek = document.getElementById('sek-sedia');
@@ -786,7 +833,7 @@ async function putus(b) {
   let nota = null;
   if (st === 'pinda') {
     let ta = kad.querySelector('textarea');
-    if (!ta) { ta = document.createElement('textarea'); ta.placeholder = 'Apa yang perlu dipinda?'; kad.insertBefore(ta, kad.querySelector('.b')); ta.focus(); return; }
+    if (!ta) { buatNotaPinda(kad).focus(); return; }
     nota = ta.value.trim();
     if (!nota) { ta.focus(); ta.placeholder = 'Tulis apa yang perlu dipinda dahulu'; return; }
   }
@@ -840,6 +887,7 @@ async function tarik() {
     else if (a.e && a.e.jenis === 'hantar_kelulusan' && !a.laluan.length) terapkan(a, a.e, false);
   });
   mulaSedia = true;
+  semakAcara();
   lukisPasukan(); lukisLulus(); lukisSedia(); lukisSuapan(); lukisArahan(); lukisStat();
   setMod('live', 'Live · ' + masa(data.masa));
   pemasa = setTimeout(tarik, document.hidden ? 60000 : 12000);
