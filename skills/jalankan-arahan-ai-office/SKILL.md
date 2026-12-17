@@ -18,12 +18,13 @@ Manager memberi arahan kepada agent melalui Pejabat AI (https://gengngajiglobal.
 3. **Kerja susulan dahulu**, ikut bahagian "Sebelum mula setiap larian" dalam skill agent:
    - item `pinda` dalam 7 hari: baiki ikut `nota_anda` dan hantar semula untuk kelulusan;
    - untuk `orh`: item yang diluluskan tetapi PRM belum dikemas kini (`select * from ai_lulus_belum_prm('orh');`): rekod interaksi dan tarikh follow-up baru dalam Outreach-PRM, kemudian `ai_tanda_prm`.
-   - untuk `suloh`: `select * from ai_lulus_belum_prm('suloh');`: rekod interaksi WhatsApp dan gerakkan fasa dalam CRM SuLoh (ikut skill `suloh-gng`), kemudian `ai_tanda_prm`.
+   - untuk `suloh`: `select * from ai_lulus_belum_prm('suloh');`: rekod interaksi WhatsApp dan gerakkan fasa dalam CRM SuLoh (ikut skill `suloh-gng`), kemudian `ai_tanda_prm`. Biasanya senarai ini kosong kerana Edge Function `agent-api` sudah mengemas kini CRM sebaik item diluluskan; larian ini hanya membersihkan baki (contoh bila function gagal).
 4. **Arahan baru**: `select * from ai_ambil_arahan('<agent>');` Fungsi ini menanda arahan sebagai `sedang` dan memulangkan senarainya. Untuk setiap arahan:
    - Muatkan skill agent itu dan ikut semua peraturannya, termasuk log aktiviti (`ai_log`) dan hantar kelulusan (`ai_hantar_kelulusan`, dengan nombor WhatsApp, teks dan id projek bila ada).
    - Bila selesai: `select ai_siap_arahan('<id>','siap','<hasil 1-3 ayat: apa yang dibuat dan apa yang menunggu kelulusan>');`
    - Kalau tak boleh dibuat (data tiada, arahan kabur, di luar had kuasa): `select ai_siap_arahan('<id>','gagal','<sebab dan apa yang manager perlu jelaskan>');` Jangan meneka arahan yang kabur.
 5. Semua agent (cmo, orh, hyb, suloh, mm) kini ada skill.
+   - Agent `suloh` juga berjalan setiap masa melalui Edge Function `agent-api` (Claude API, Haiku): arahan baru, kemas kini CRM selepas lulus, dan pinda. Arahan yang ia tak boleh buat (perlu Google Sheets, carian web, Canva) dipulangkan sebagai `baru` dengan nota aktiviti "Diserah ke larian harian: ...". Larian ini ambil arahan itu seperti biasa.
 6. Agent boleh serahkan kerja kepada agent lain dengan `ai_serah_arahan(dari, kepada, arahan)`; arahan itu bermula `[Dari ...]` dan dikira dalam had 8 arahan.
 
 ## Had

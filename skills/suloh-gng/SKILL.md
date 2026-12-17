@@ -77,6 +77,8 @@ Bila diminta (contoh "cari 20 masjid di Seremban" atau "jabatan kerajaan di Putr
 - Selepas manager **lulus**, masukkan ke CRM sebagai surau baru: `orgs` (name, category = kawasan, relationship 'Baru', notes 'Ditambah oleh agent SuLoh dari <sumber>') dan `projects` (org_id, title = nama, program 'Suloh', status 'Kenalan baru', fasa 0, next_followup = hari ini, next_action 'Hubungan pertama', pic_dalaman ikut arahan atau kosong). Kalau ada nombor rasmi, masukkan `contacts` (org_id, full_name 'Pejabat', phone). Nilai ini ikut data sedia ada (17/12/2026); kalau ragu, semak `select distinct relationship from orgs;` dan `select distinct program from projects;`.
 
 ## Selepas kelulusan (kemas kini CRM)
+Edge Function `agent-api` di GNG-Hub biasanya sudah buat langkah di bawah sebaik manager tekan Lulus (fungsi `ai_suloh_rekod_lulus` di Suloh CRM, logik sama), dan pinda dibaiki dengan Claude API. Langkah ini untuk baki yang tertinggal sahaja.
+
 Larian seterusnya, sebelum kerja baru:
 ```sql
 select * from ai_lulus_belum_prm('suloh');   -- di GNG-Hub
@@ -164,6 +166,8 @@ Catat ke projek **GNG-Hub** (project id `umbfgutbsgqtxoqykjyn`) dengan Supabase 
 - Kalau log gagal, teruskan kerja dan sebut dalam laporan.
 
 ## Arahan dari Pejabat AI / Telegram
+Arahan SuLoh baru diproses dahulu oleh `agent-api` (Claude API). Yang sampai ke larian ini ialah arahan yang diserahkan (perlu Sheets, carian web, Canva), yang gagal di API, atau semasa `ANTHROPIC_API_KEY` belum diset atau had harian dicapai.
+
 `select * from ai_ambil_arahan('suloh');` di GNG-Hub. Untuk setiap arahan, buat kerjanya ikut skill ini, kemudian:
 `select ai_siap_arahan('<id>','siap','<hasil>');`
 - `hasil` maksimum 4 ayat: apa yang dibuat, angka utama, berapa draf menunggu kelulusan, apa yang perlu manager putuskan. Contoh:

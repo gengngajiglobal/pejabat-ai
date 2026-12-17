@@ -14,6 +14,7 @@ Bahasa: semua teks UI dan komunikasi dalam Bahasa Melayu Malaysia (bukan Indones
 | Ikon app / PWA | `manifest.json`, `ikon-192.png`, `ikon-512.png`, `ikon-maskable-512.png` | Tiga robot atas logo GNG emas |
 | Database | Supabase **GNG-Hub**, project id `umbfgutbsgqtxoqykjyn` (ap-southeast-1, free plan, tidur selepas 7 hari tak aktif) | Jadual `ai_*`, fungsi `ai_*` |
 | Bot Telegram | Edge Function `telegram-bot` di GNG-Hub (verify_jwt false). Sumber: `supabase/functions/telegram-bot/index.ts` | Bot @GengNgajiGlobal_Bot. Token dalam secret `TELEGRAM_BOT_TOKEN` (diset manual oleh manager, jangan minta token dalam chat) |
+| Agent API | Edge Function `agent-api` di GNG-Hub (verify_jwt false). Sumber: `supabase/functions/agent-api/index.ts` | Agent berjalan setiap masa melalui Claude API (model Haiku, effort low, prompt caching). v1: `suloh` sahaja. Dikejutkan trigger DB, bukan jadual. Kunci dalam secret `ANTHROPIC_API_KEY` (diset manual oleh manager; tanpanya semua kerja jatuh ke larian harian). Had 80 panggilan sehari. Kos: `select * from ai_api_kos` |
 | CRM Outreach | Supabase **Outreach-PRM**, project id `uvshsmtwklurmkoobdwq` | orgs, contacts, projects, interactions, documents, meetings, tasks |
 | Agent | Skill Claude: `cmo-gng`, `outreach-gng`, `hyb-gng`, `mm-gng`, `suloh-gng`, `jalankan-arahan-ai-office` | Larian berjadual "Jalankan arahan AI Office", hari bekerja 8:34 pagi (Asia/Kuala_Lumpur). Sumber `cmo-gng`, `hyb-gng`, `mm-gng`, `suloh-gng` dan `jalankan-arahan-ai-office` dalam `skills/`; selepas ubah, zip dan upload semula ke claude.ai |
 | Pemasaran | Threads @muhd.khalaf sahaja (Metricool brand 7576280) | CMO fokus 3 objektif: SuLoh ke lebih banyak surau/masjid/jabatan, HYB ke lebih banyak jenis tempat, Usolli ke agensi |
@@ -38,7 +39,13 @@ Fungsi untuk agent (hanya melalui connector / postgres, ditarik balik daripada a
 
 Fungsi untuk bot (`service_role`): `ai_tg_rahsia`, `ai_tg_pengurus`, `ai_tg_daftar`, `ai_tg_arahan`, `ai_tg_set_pinda`, `ai_tg_putus`, `ai_tg_status`.
 
+Fungsi untuk `agent-api` (`service_role`): `ai_ambil_satu(id)` (ambil satu arahan baru), `ai_pulang_arahan(id, sebab)` (pulangkan ke `baru` untuk larian harian, dengan nota aktiviti), `ai_rahsia_suloh()` (vault `suloh_crm_ai`). Jadual `ai_api_guna` (token setiap panggilan) dan view `ai_api_kos` (kos USD sehari ikut agent).
+
 Trigger `ai_tg_notify` (pg_net, timeout 20000 ms) memanggil `telegram-bot?notify=1` dengan header `x-ai-office-secret` (vault secret `ai_office_dalaman`) bila: kelulusan baru dimasukkan, kelulusan bertukar ke `lulus` (bot hantar butang "Buka WhatsApp"), arahan siap/gagal.
+
+Trigger `ai_agent_api_arahan` (insert `ai_arahan`) dan `ai_agent_api_kelulusan` (status `ai_kelulusan` jadi `lulus`/`pinda`) memanggil `agent-api` untuk agent dalam senarai `ai_agent_api_notify()` (kini `suloh`). Lulus: rekod log dan gerak fasa tanpa AI. Pinda: Haiku tulis semula. Arahan: Haiku dengan tool terhad; kerja yang perlu Sheets/web/Canva dipulangkan ke larian harian.
+
+CRM SuLoh: fungsi `ai_suloh_followup`, `ai_suloh_pipeline`, `ai_suloh_cari`, `ai_suloh_rekod_lulus` (anon, disemak dengan `ai_semak_rahsia` terhadap vault `ai_office` di Suloh CRM; nilainya sama dengan vault `suloh_crm_ai` di GNG-Hub). Jangan commit nilai rahsia ini.
 
 Sejarah migrasi: `supabase_migrations.schema_migrations` (nama bermula `ai_office_`). Baca dari situ; jangan salin ke repo kerana ada data klien.
 
@@ -60,6 +67,8 @@ Sejarah migrasi: `supabase_migrations.schema_migrations` (nama bermula `ai_offic
 
 ## Kerja tertunggak
 
+- Agent API fasa seterusnya: `orh` (Outreach-PRM). HYB dan hasil SuLoh perlu Google Sheets; CMO dan MM perlu connector claude.ai, jadi kekal di larian harian.
+- Kalau templat lalai atau `planNext` dalam `surau.js` berubah, kemas kini juga `supabase/functions/agent-api/index.ts` dan fungsi `ai_suloh_rekod_lulus`.
 - Jadual agent: manager pernah minta setiap 5 minit; minimum yang ada ialah setiap jam. Cadangan "setiap jam 8 pagi hingga 6 petang Isnin-Jumaat" belum diputuskan. Jangan ubah tanpa pengesahan.
 - Kalau susunan tab `Ringkasan` dalam Sheet RINGKASAN MAKLUMAT SULOH berubah, kemas kini `skills/suloh-gng/hasil_suloh.py`.
 - Kalau logik fasa dalam CRM SuLoh (`surau.js` `planNext`) berubah, kemas kini SQL dalam `skills/suloh-gng/SKILL.md`.
