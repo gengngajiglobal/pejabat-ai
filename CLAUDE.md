@@ -15,10 +15,10 @@ Bahasa: semua teks UI dan komunikasi dalam Bahasa Melayu Malaysia (bukan Indones
 | Database | Supabase **GNG-Hub**, project id `umbfgutbsgqtxoqykjyn` (ap-southeast-1, free plan, tidur selepas 7 hari tak aktif) | Jadual `ai_*`, fungsi `ai_*` |
 | Bot Telegram | Edge Function `telegram-bot` di GNG-Hub (verify_jwt false). Sumber: `supabase/functions/telegram-bot/index.ts` | Bot @GengNgajiGlobal_Bot. Token dalam secret `TELEGRAM_BOT_TOKEN` (diset manual oleh manager, jangan minta token dalam chat) |
 | CRM Outreach | Supabase **Outreach-PRM**, project id `uvshsmtwklurmkoobdwq` | orgs, contacts, projects, interactions, documents, meetings, tasks |
-| Agent | Skill Claude: `cmo-gng`, `outreach-gng`, `hyb-gng`, `jalankan-arahan-ai-office` | Larian berjadual "Jalankan arahan AI Office", hari bekerja 8:34 pagi (Asia/Kuala_Lumpur). Sumber `hyb-gng` dan `jalankan-arahan-ai-office` dalam `skills/`; selepas ubah, zip dan upload semula ke claude.ai |
+| Agent | Skill Claude: `cmo-gng`, `outreach-gng`, `hyb-gng`, `mm-gng`, `jalankan-arahan-ai-office` | Larian berjadual "Jalankan arahan AI Office", hari bekerja 8:34 pagi (Asia/Kuala_Lumpur). Sumber `cmo-gng`, `hyb-gng`, `mm-gng` dan `jalankan-arahan-ai-office` dalam `skills/`; selepas ubah, zip dan upload semula ke claude.ai |
 | CRM HYB | Repo `gengngajiglobal/hyb-crm`, Supabase projek lain (`upslgwnkqwuswlcnrdot`, tiada dalam connector) | Agent HYB baca Sheet "CRM HYB Salinan (baca sahaja)" (backup setiap malam) dan kira dengan `skills/hyb-gng/kutipan_hyb.py`, formula sama dengan `kira()` dalam `app.js` CRM. Disahkan sama dengan dashboard CRM untuk Nov 2026 (17/12/2026) |
 
-Agent id: `cmo` (CMO), `orh` (Outreach, ketua Khalaf), `hyb` (SSG/HYB, ketua Ridzwan), `suloh` (SuLoh, ketua Ashrif), `mm` (Multimedia, ketua Sarada). Yang aktif: `cmo`, `orh`, `hyb` (HYB baca dan lapor sahaja). Nilai lain dalam `ai_aktiviti.agent`: `anda`, `sistem`.
+Agent id: `cmo` (CMO), `orh` (Outreach, ketua Khalaf), `hyb` (SSG/HYB, ketua Ridzwan), `suloh` (SuLoh, ketua Ashrif), `mm` (Multimedia, ketua Sarada). Yang aktif: `cmo`, `orh`, `hyb`, `mm` (Multimedia: draf design Canva, brief boleh datang dari CMO melalui `ai_serah_arahan`) (HYB baca dan lapor sahaja). Nilai lain dalam `ai_aktiviti.agent`: `anda`, `sistem`.
 
 ## Database GNG-Hub (skema `public`)
 
@@ -59,7 +59,7 @@ Sejarah migrasi: `supabase_migrations.schema_migrations` (nama bermula `ai_offic
 ## Kerja tertunggak
 
 - Jadual agent: manager pernah minta setiap 5 minit; minimum yang ada ialah setiap jam. Cadangan "setiap jam 8 pagi hingga 6 petang Isnin-Jumaat" belum diputuskan. Jangan ubah tanpa pengesahan.
-- Agent `suloh`, `mm` belum ada skill.
+- Agent `suloh` belum ada skill.
 - Kalau formula kutipan dalam CRM HYB (`kira()` dalam `app.js`) berubah, kemas kini `skills/hyb-gng/kutipan_hyb.py` sekali.
 
 ## Cara uji page tanpa login
