@@ -759,11 +759,27 @@ function lukisLulus() {
   const el = document.getElementById('lulus');
   if (!kelulusan.length) { el.innerHTML = '<p class="kosong">Belum ada kerja yang menunggu kelulusan.</p>'; return; }
   const boleh = peranan === 'manager';
+  // Simpan nota pinda yang sedang ditaip supaya poll 12 saat tak padamkannya
+  const draf = {}; let fokus = null, kursor = 0;
+  el.querySelectorAll('.lulus textarea').forEach(t => {
+    const id = t.closest('.lulus').dataset.id; draf[id] = t.value;
+    if (document.activeElement === t) { fokus = id; kursor = t.selectionStart; }
+  });
   el.innerHTML = kelulusan.map(k => `<div class="lulus" data-id="${esc(k.id)}"><p>${esc(k.tajuk)}</p><small>${esc(NAMA[k.agent] || k.agent)} · ${esc(bila(k.created_at))}</small>
     ${k.butiran ? `<div class="nota" style="margin-top:6px">${esc(k.butiran)}</div>` : ''}
     ${/^https:\/\//.test(k.pautan || '') ? `<div><a href="${esc(k.pautan)}" target="_blank" rel="noopener">Buka draf</a></div>` : ''}
     ${boleh ? `<div class="b"><button class="ya" data-k="lulus">Lulus</button><button data-k="pinda">Minta pinda</button></div>` : ''}</div>`).join('');
   el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => putus(b));
+  for (const [id, nilai] of Object.entries(draf)) {
+    const kad = [...el.querySelectorAll('.lulus')].find(k => k.dataset.id === id);
+    if (!kad) continue;
+    const ta = buatNotaPinda(kad); ta.value = nilai;
+    if (fokus === id) { ta.focus(); ta.setSelectionRange(kursor, kursor); }
+  }
+}
+function buatNotaPinda(kad) {
+  const ta = document.createElement('textarea'); ta.placeholder = 'Apa yang perlu dipinda?';
+  kad.insertBefore(ta, kad.querySelector('.b')); return ta;
 }
 function lukisSedia() {
   const sek = document.getElementById('sek-sedia');
@@ -786,7 +802,7 @@ async function putus(b) {
   let nota = null;
   if (st === 'pinda') {
     let ta = kad.querySelector('textarea');
-    if (!ta) { ta = document.createElement('textarea'); ta.placeholder = 'Apa yang perlu dipinda?'; kad.insertBefore(ta, kad.querySelector('.b')); ta.focus(); return; }
+    if (!ta) { buatNotaPinda(kad).focus(); return; }
     nota = ta.value.trim();
     if (!nota) { ta.focus(); ta.placeholder = 'Tulis apa yang perlu dipinda dahulu'; return; }
   }
