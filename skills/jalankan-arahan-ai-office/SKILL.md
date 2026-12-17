@@ -1,0 +1,37 @@
+---
+name: "jalankan-arahan-ai-office"
+description: "Jalankan arahan tertunggak dari Pejabat AI GNG (GNG-Hub) untuk agent CMO, Outreach dan HYB. Guna bila manager kata 'jalankan arahan AI Office' atau semasa larian berjadual."
+---
+
+# Jalankan arahan AI Office
+
+Manager memberi arahan kepada agent melalui Pejabat AI (https://gengngajiglobal.github.io/pejabat-ai/) atau bot Telegram @GengNgajiGlobal_Bot. Arahan disimpan dalam jadual `ai_arahan` di projek Supabase **GNG-Hub** (project id `umbfgutbsgqtxoqykjyn`). Skill ini mengambil arahan yang belum dibuat dan menjalankannya, satu per satu, serta menyelesaikan kerja susulan selepas kelulusan.
+
+## Langkah
+1. Pastikan GNG-Hub hidup: `select 1;` Kalau timeout, tunggu 30 saat dan cuba sekali lagi. Kalau masih gagal, berhenti dan laporkan bahawa GNG-Hub sedang tidur.
+2. Untuk setiap agent yang ada skill, ikut turutan ini:
+   - `cmo`, skill `cmo-gng`
+   - `orh`, skill `outreach-gng`
+   - `hyb`, skill `hyb-gng` (baca dan lapor sahaja; jawapan angka terus dalam `hasil`)
+3. **Kerja susulan dahulu**, ikut bahagian "Sebelum mula setiap larian" dalam skill agent:
+   - item `pinda` dalam 7 hari: baiki ikut `nota_anda` dan hantar semula untuk kelulusan;
+   - untuk `orh`: item yang diluluskan tetapi PRM belum dikemas kini (`select * from ai_lulus_belum_prm('orh');`): rekod interaksi dan tarikh follow-up baru dalam Outreach-PRM, kemudian `ai_tanda_prm`.
+4. **Arahan baru**: `select * from ai_ambil_arahan('<agent>');` Fungsi ini menanda arahan sebagai `sedang` dan memulangkan senarainya. Untuk setiap arahan:
+   - Muatkan skill agent itu dan ikut semua peraturannya, termasuk log aktiviti (`ai_log`) dan hantar kelulusan (`ai_hantar_kelulusan`, dengan nombor WhatsApp, teks dan id projek bila ada).
+   - Bila selesai: `select ai_siap_arahan('<id>','siap','<hasil 1-3 ayat: apa yang dibuat dan apa yang menunggu kelulusan>');`
+   - Kalau tak boleh dibuat (data tiada, arahan kabur, di luar had kuasa): `select ai_siap_arahan('<id>','gagal','<sebab dan apa yang manager perlu jelaskan>');` Jangan meneka arahan yang kabur.
+5. Arahan untuk `suloh` dan `mm` belum ada skill: jangan ambil. Sebut bilangannya dalam laporan: `select agent, count(*) from ai_arahan where status='baru' and agent in ('suloh','mm') group by agent;`
+
+## Had
+- Jangan hantar apa-apa kepada pihak luar. Semua mesej, emel, proposal dan post kekal draf sehingga manager meluluskan; manager sendiri menekan hantar di WhatsApp.
+- Satu larian maksimum 8 arahan. Selebihnya biarkan `baru` untuk larian seterusnya.
+- Kalau satu arahan gagal, teruskan arahan lain.
+
+## Laporan akhir
+Ringkas, dalam Bahasa Melayu Malaysia:
+- kerja susulan yang dibuat (pindaan dihantar semula, rekod PRM dikemas kini)
+- arahan yang siap (agent, arahan, hasil)
+- arahan yang gagal dan sebabnya
+- bilangan item baru dalam peti kelulusan, dengan pautan https://gengngajiglobal.github.io/pejabat-ai/
+- arahan yang tertunggak untuk agent yang belum ada skill
+Kalau tiada apa-apa untuk dibuat, tamatkan dengan satu ayat sahaja.

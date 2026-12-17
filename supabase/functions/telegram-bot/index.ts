@@ -51,7 +51,8 @@ function ralatMesej(e: unknown): string {
 const BANTUAN = `Arahan yang boleh digunakan:
 /outreach <arahan> - arahan kepada agent Outreach
 /cmo <arahan> - arahan kepada agent CMO
-/hyb <arahan> - arahan kepada agent SSG / HYB (kutipan, yuran, pelajar)\n/suloh, /multimedia <arahan> - agent belum aktif, arahan disimpan
+/hyb <arahan> - soalan kutipan, yuran dan pelajar HYB
+/suloh, /multimedia <arahan> - agent belum aktif, arahan disimpan
 /status - kelulusan dan arahan tertunggak
 /bantuan - senarai ini
 
