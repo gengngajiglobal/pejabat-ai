@@ -52,7 +52,7 @@ const BANTUAN = `Arahan yang boleh digunakan:
 /outreach <arahan> - arahan kepada agent Outreach
 /cmo <arahan> - arahan kepada agent CMO
 /hyb <arahan> - soalan kutipan, yuran dan pelajar HYB
-/multimedia <arahan> - poster, story, reels dan bahan cetak (draf Canva)
+/multimedia <arahan> - poster, bahan cetak, skrip dan draf video
 /suloh <arahan> - agent belum aktif, arahan disimpan
 /status - kelulusan dan arahan tertunggak
 /bantuan - senarai ini
