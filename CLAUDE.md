@@ -1,0 +1,65 @@
+# Pejabat AI GNG
+
+Pejabat maya untuk agent AI Geng Ngaji Global (GNG). Pengguna ialah manager GNG (Ust Khalaf), bertindak sebagai Chief of Staff: dia semak kerja agent, luluskan atau minta pinda, dan beri arahan. Agent buat kerja; tiada apa dihantar kepada pihak luar tanpa kelulusan manager.
+
+Bahasa: semua teks UI dan komunikasi dalam Bahasa Melayu Malaysia (bukan Indonesia). Istilah teknikal biasa kekal dalam Inggeris.
+
+**Repo ini public.** Jangan commit token, kunci service role, nombor telefon klien, nama PIC atau data PRM.
+
+## Komponen
+
+| Bahagian | Lokasi | Nota |
+|---|---|---|
+| Page Pejabat AI | `index.html` (repo ini), GitHub Pages: https://gengngajiglobal.github.io/pejabat-ai/ | Satu fail HTML. supabase-js 2.45.4 UMD, login magic link, poll `rpc('ai_keadaan')` setiap 12 saat |
+| Ikon app / PWA | `manifest.json`, `ikon-192.png`, `ikon-512.png`, `ikon-maskable-512.png` | Tiga robot atas logo GNG emas |
+| Database | Supabase **GNG-Hub**, project id `umbfgutbsgqtxoqykjyn` (ap-southeast-1, free plan, tidur selepas 7 hari tak aktif) | Jadual `ai_*`, fungsi `ai_*` |
+| Bot Telegram | Edge Function `telegram-bot` di GNG-Hub (verify_jwt false). Sumber: `supabase/functions/telegram-bot/index.ts` | Bot @GengNgajiGlobal_Bot. Token dalam secret `TELEGRAM_BOT_TOKEN` (diset manual oleh manager, jangan minta token dalam chat) |
+| CRM Outreach | Supabase **Outreach-PRM**, project id `uvshsmtwklurmkoobdwq` | orgs, contacts, projects, interactions, documents, meetings, tasks |
+| Agent | Skill Claude: `cmo-gng`, `outreach-gng`, `jalankan-arahan-ai-office` | Larian berjadual "Jalankan arahan AI Office", hari bekerja 8:34 pagi (Asia/Kuala_Lumpur) |
+
+Agent id: `cmo` (CMO), `orh` (Outreach, ketua Khalaf), `hyb` (SSG/HYB, ketua Ridzwan), `suloh` (SuLoh, ketua Ashrif), `mm` (Multimedia, ketua Sarada). Yang aktif: `cmo`, `orh`. Nilai lain dalam `ai_aktiviti.agent`: `anda`, `sistem`.
+
+## Database GNG-Hub (skema `public`)
+
+Auth sedia ada: `allowed_users`, `profiles`, `departments`, `user_departments`, fungsi `is_manager()`, `has_profile()`, `in_dept()`, trigger `on_auth_user_created`.
+
+Jadual (RLS hidup, tiada policy; semua akses melalui fungsi):
+- `ai_aktiviti` (agent, jenis: mula/siap/hantar_kelulusan/rehat/lulus/pinda/nota, tugasan, lokasi, butiran)
+- `ai_kelulusan` (agent, tajuk, butiran, pautan, status: menunggu/lulus/pinda, nota_anda, diputus_pada, wa_no, teks_wa, prm_projek, prm_dikemaskini)
+- `ai_arahan` (agent, arahan, sumber: pejabat/telegram/chat, status: baru/sedang/siap/gagal/batal, hasil)
+- `ai_telegram` (chat_id, email, menunggu_pinda), `ai_tg_kod` (kod sekali guna untuk /daftar)
+
+Fungsi untuk page (security definer, `authenticated`): `ai_keadaan()` (pulangkan saya, semasa, suapan, lulus, sedia, arahan, masa), `ai_putus(id, status, nota)`, `ai_beri_arahan(agent, arahan)`, `ai_batal_arahan(id)`, `ai_peranan_saya()`.
+
+Fungsi untuk agent (hanya melalui connector / postgres, ditarik balik daripada anon dan authenticated): `ai_log(agent, jenis, tugasan, lokasi, butiran)`, `ai_hantar_kelulusan(agent, tajuk, butiran, pautan, wa_no, teks_wa, prm_projek)`, `ai_ambil_arahan(agent)`, `ai_siap_arahan(id, status, hasil)`, `ai_lulus_belum_prm(agent)`, `ai_tanda_prm(id)`.
+
+Fungsi untuk bot (`service_role`): `ai_tg_rahsia`, `ai_tg_pengurus`, `ai_tg_daftar`, `ai_tg_arahan`, `ai_tg_set_pinda`, `ai_tg_putus`, `ai_tg_status`.
+
+Trigger `ai_tg_notify` (pg_net, timeout 20000 ms) memanggil `telegram-bot?notify=1` dengan header `x-ai-office-secret` (vault secret `ai_office_dalaman`) bila: kelulusan baru dimasukkan, kelulusan bertukar ke `lulus` (bot hantar butang "Buka WhatsApp"), arahan siap/gagal.
+
+Sejarah migrasi: `supabase_migrations.schema_migrations` (nama bermula `ai_office_`). Baca dari situ; jangan salin ke repo kerana ada data klien.
+
+## Aliran kerja
+
+1. Manager beri arahan (Pejabat AI, atau Telegram `/outreach <arahan>`), lalu `ai_arahan` status `baru`.
+2. Larian agent: `ai_ambil_arahan`, buat kerja, `ai_log`, hantar draf dengan `ai_hantar_kelulusan`, kemudian `ai_siap_arahan`.
+3. Manager Lulus / Minta pinda (page atau butang Telegram).
+4. Selepas Lulus: Telegram hantar butang Buka WhatsApp (`wa.me`), page tunjuk "Sedia dihantar". Manager sendiri tekan hantar.
+5. Larian seterusnya: agent Outreach rekod interaksi dalam Outreach-PRM untuk item `ai_lulus_belum_prm('orh')`, follow-up +7 hari, kemudian `ai_tanda_prm`. Item `pinda` dibaiki ikut `nota_anda` dan dihantar semula.
+
+## Page `index.html`
+
+- Pejabat isometrik dilukis dengan canvas 2D. Koordinat dunia 1200x760 (zon, perabot, laluan A*) diunjur dengan `P(x, y, z)`; `K = 0.68`, kanvas 1400x840. Lantai, dinding dan hiasan statik dilukis sekali ke `latar`; objek diisih ikut `x + y` setiap bingkai.
+- Watak chibi, tag nama (nama, status, tugasan), papan tugasan, jam dan skrin status live di dinding.
+- Tema gelap dengan emas GNG `#F2C14E`. Font: Bricolage Grotesque (tajuk), Plus Jakarta Sans (teks). Warna jabatan: CMO `#A78BFA`, Outreach `#34D399`, SSG/HYB `#38BDF8`, SuLoh `#FB923C`, Multimedia `#F472B6`.
+- Telefon (<= 900px): tab bawah Pejabat / Kelulusan / Arahan, jalur kad agent, butiran agent sebagai bottom sheet.
+- Butang Lulus/Pinda/arahan hanya untuk `peranan === 'manager'`.
+
+## Kerja tertunggak
+
+- Jadual agent: manager pernah minta setiap 5 minit; minimum yang ada ialah setiap jam. Cadangan "setiap jam 8 pagi hingga 6 petang Isnin-Jumaat" belum diputuskan. Jangan ubah tanpa pengesahan.
+- Agent `hyb`, `suloh`, `mm` belum ada skill.
+
+## Cara uji page tanpa login
+
+Gantikan `<script src=".../supabase.min.js">` dengan stub `window.supabase.createClient` yang pulangkan data contoh untuk `rpc('ai_keadaan')`, kemudian buka fail secara tempatan (contoh dengan Playwright).
