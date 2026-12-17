@@ -62,8 +62,10 @@ Untuk soalan seperti "macam mana nak tambah tempat HYB" atau "macam mana masuk l
 - Set promosi untuk Threads: 3-5 post, teks poster (untuk diserah kepada Multimedia), dan mesej WhatsApp follow-up (draf sahaja).
 
 ## Serahan kepada agent lain
-- Lead agensi atau organisasi dari Threads: serah kepada Outreach. `select ai_log('cmo','mula','Serah lead kepada Outreach','agen:orh');` dan sebut dalam laporan.
-- Keperluan visual (poster, thumbnail, video): serah kepada Multimedia dengan brief ringkas (objektif, mesej utama, saiz, tarikh perlu). `select ai_log('cmo','mula','Brief visual untuk Multimedia','agen:mm');`
+Guna `select ai_serah_arahan('cmo','<agent>','<brief>');` di GNG-Hub. Ia masukkan arahan ke barisan agent itu dan gerakkan watak CMO ke mejanya.
+- Lead agensi atau organisasi dari Threads: serah kepada Outreach (`orh`) dengan nama organisasi, apa yang ditanya dan pautan post.
+- Keperluan visual (poster, story, reels, bahan cetak): serah kepada Multimedia (`mm`) dengan brief lengkap: jenis dan saiz, objektif dan sasaran, mesej utama dan CTA, fakta wajib (tarikh, tempat, yuran, hubungi), tarikh perlu. Untuk reels, sertakan hook dan skrip ringkas.
+- Sebut setiap serahan dalam laporan.
 
 ## Log aktiviti ke Pejabat AI
 Setiap tugasan dicatat ke projek Supabase **GNG-Hub** (project id `umbfgutbsgqtxoqykjyn`) dengan connector Supabase (`execute_sql`), supaya watak CMO di Pejabat AI bergerak ikut kerja sebenar. Gandakan sebarang `'` dalam teks.
