@@ -185,6 +185,7 @@ Deno.serve(async (req: Request) => {
       const cmds = await tg("setMyCommands", { commands: [
         { command: "outreach", description: "Arahan kepada agent Outreach" },
         { command: "cmo", description: "Arahan kepada agent CMO" },
+        { command: "hyb", description: "Arahan kepada agent SSG / HYB" },
         { command: "status", description: "Kelulusan dan arahan tertunggak" },
         { command: "bantuan", description: "Senarai arahan" },
       ] });
