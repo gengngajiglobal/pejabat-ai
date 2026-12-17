@@ -10,7 +10,7 @@ const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const PEJABAT = "https://gengngajiglobal.github.io/pejabat-ai/";
 const AGEN: Record<string, string> = { cmo: "cmo", outreach: "orh", orh: "orh", suloh: "suloh", hyb: "hyb", ssg: "hyb", multimedia: "mm", mm: "mm" };
 const NAMA: Record<string, string> = { cmo: "CMO", orh: "Outreach", suloh: "SuLoh", hyb: "SSG / HYB", mm: "Multimedia" };
-const AKTIF = ["cmo", "orh"];
+const AKTIF = ["cmo", "orh", "hyb"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 let rahsiaCache: string | null = null;
@@ -51,7 +51,7 @@ function ralatMesej(e: unknown): string {
 const BANTUAN = `Arahan yang boleh digunakan:
 /outreach <arahan> - arahan kepada agent Outreach
 /cmo <arahan> - arahan kepada agent CMO
-/suloh, /hyb, /multimedia <arahan> - agent belum aktif, arahan disimpan
+/hyb <arahan> - arahan kepada agent SSG / HYB (kutipan, yuran, pelajar)\n/suloh, /multimedia <arahan> - agent belum aktif, arahan disimpan
 /status - kelulusan dan arahan tertunggak
 /bantuan - senarai ini
 
@@ -184,6 +184,7 @@ Deno.serve(async (req: Request) => {
       const cmds = await tg("setMyCommands", { commands: [
         { command: "outreach", description: "Arahan kepada agent Outreach" },
         { command: "cmo", description: "Arahan kepada agent CMO" },
+        { command: "hyb", description: "Arahan kepada agent SSG / HYB" },
         { command: "status", description: "Kelulusan dan arahan tertunggak" },
         { command: "bantuan", description: "Senarai arahan" },
       ] });
