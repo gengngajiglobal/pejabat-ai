@@ -62,6 +62,9 @@ Sejarah migrasi: `supabase_migrations.schema_migrations` (nama bermula `ai_offic
 - Pejabat isometrik dilukis dengan canvas 2D. Koordinat dunia 1200x760 (zon, perabot, laluan A*) diunjur dengan `P(x, y, z)`; `K = 0.68`, kanvas 1400x840. Lantai, dinding dan hiasan statik dilukis sekali ke `latar`; objek diisih ikut `x + y` setiap bingkai.
 - Watak chibi, tag nama (nama, status, tugasan), papan tugasan, jam dan skrin status live di dinding.
 - Tema gelap dengan emas GNG `#F2C14E`. Font: Bricolage Grotesque (tajuk), Plus Jakarta Sans (teks). Warna jabatan: CMO `#A78BFA`, Outreach `#34D399`, SSG/HYB `#38BDF8`, SuLoh `#FB923C`, Multimedia `#F472B6`.
+- Desktop: di bawah pejabat ada kad Pasukan dan Aktiviti terkini; panel kanan ada butiran agent (borang arahan) di atas, kemudian tab Kelulusan / Arahan. Hasil arahan dipotong 3 baris, klik untuk baca penuh.
+- Animasi: aktiviti baru dimainkan ikut turutan; `mula` ditunjuk sekurang-kurangnya 25 saat (`KERJA_MIN`) walaupun agent-api siap lebih cepat. Suapan `ai_keadaan` ada `lokasi` untuk tujuan ini.
+- Acara (Isnin-Jumaat, waktu Malaysia, animasi sahaja): 8:45-9:00 semua ke bilik mesyuarat; 1:00-2:00 petang agent tanpa tugas ke pantri; serah kerja antara agent, kedua-duanya ke bilik mesyuarat selama 3 minit.
 - Telefon (<= 900px): tab bawah Pejabat / Kelulusan / Arahan, jalur kad agent, butiran agent sebagai bottom sheet.
 - Butang Lulus/Pinda/arahan hanya untuk `peranan === 'manager'`.
 
