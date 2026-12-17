@@ -176,6 +176,12 @@ Arahan SuLoh baru diproses dahulu oleh `agent-api` (Claude API). Yang sampai ke 
 - Kerja yang sesuai untuk agent lain (contoh poster SuLoh, content Threads): `select ai_serah_arahan('suloh','mm','<brief>');` atau `'cmo'`.
 - Tak boleh dibuat: `ai_siap_arahan('<id>','gagal','<sebab dan apa yang perlu dijelaskan>')`.
 
+## Agent API (berjalan setiap masa)
+Edge Function `agent-api` di GNG-Hub memproses arahan SuLoh sebaik ia masuk (Claude API, model Haiku), kemudian larian harian ini menyambung bakinya:
+- Arahan yang sampai ke larian harian ialah yang dipulangkan oleh agent-api (aktiviti "Diserah ke larian harian: <sebab>"), yang gagal di API, atau semasa `ANTHROPIC_API_KEY` belum diset. Kalau arahan ada bahagian `[Pakej dari agent-api]`, guna pakej itu sebagai titik mula; jangan buat semula dari kosong.
+- Item `pinda` yang `prm_dikemaskini = true` sudah dibaiki oleh agent-api (draf baru bertajuk "(dipinda)"). Abaikan.
+- Selepas lulus, agent-api terus rekod log dan gerakkan fasa dalam CRM SuLoh.
+
 ## Format output
 - Jawapan terus dahulu (angka), kemudian pecahan dan senarai.
 - Wang dalam RM tanpa sen, tarikh DD/MM/YYYY.

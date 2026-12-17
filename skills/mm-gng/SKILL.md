@@ -56,6 +56,12 @@ Gandakan sebarang `'` dalam teks.
 - Tugasan maksimum 80 aksara; tiada nama penuh atau nombor telefon.
 - Kalau log gagal, teruskan kerja dan sebut dalam laporan.
 
+## Agent API (berjalan setiap masa)
+Edge Function `agent-api` di GNG-Hub memproses arahan Multimedia sebaik ia masuk (Claude API, model Haiku), kemudian larian harian ini menyambung bakinya:
+- Arahan yang sampai ke larian harian ialah yang dipulangkan oleh agent-api (aktiviti "Diserah ke larian harian: <sebab>"), yang gagal di API, atau semasa `ANTHROPIC_API_KEY` belum diset. Kalau arahan ada bahagian `[Pakej dari agent-api]`, guna pakej itu sebagai titik mula; jangan buat semula dari kosong.
+- Item `pinda` yang `prm_dikemaskini = true` sudah dibaiki oleh agent-api (draf baru bertajuk "(dipinda)"). Abaikan.
+- Di API: semak brief, pakej video/reels (terus ke peti kelulusan), dan teks poster. Poster dipulangkan ke larian harian dengan `[Pakej dari agent-api]` berisi teks design: terus buat draf Canva ikut teks itu.
+
 ## Had kuasa
 Boleh buat sendiri: cari dan salin design GNG, cipta dan edit design draf dalam Canva, sediakan skrip video, tulis log dan item kelulusan, tukar nama design selepas lulus.
 Mesti tunggu kelulusan manager: menerbitkan atau menghantar bahan, mencetak, menjana video AI, menggunakan gambar orang sebenar (terutama kanak-kanak HYB) dalam bahan baru.
