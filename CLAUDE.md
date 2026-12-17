@@ -19,7 +19,7 @@ Bahasa: semua teks UI dan komunikasi dalam Bahasa Melayu Malaysia (bukan Indones
 | Pemasaran | Threads @muhd.khalaf sahaja (Metricool brand 7576280) | CMO fokus 3 objektif: SuLoh ke lebih banyak surau/masjid/jabatan, HYB ke lebih banyak jenis tempat, Usolli ke agensi |
 | CRM HYB | Repo `gengngajiglobal/hyb-crm`, Supabase projek lain (`upslgwnkqwuswlcnrdot`, tiada dalam connector) | Agent HYB baca Sheet "CRM HYB Salinan (baca sahaja)" (backup setiap malam) dan kira dengan `skills/hyb-gng/kutipan_hyb.py`, formula sama dengan `kira()` dalam `app.js` CRM. Disahkan sama dengan dashboard CRM untuk Nov 2026 (17/12/2026) |
 
-Agent id: `cmo` (CMO), `orh` (Outreach, ketua Khalaf), `hyb` (SSG/HYB, ketua Ridzwan), `suloh` (SuLoh, ketua Ashrif), `mm` (Multimedia, ketua Sarada). Yang aktif: `cmo`, `orh`, `hyb` (HYB baca dan lapor sahaja), `mm` (draf Canva, brand kit `kAGrak1rOhM`; Sarada perhalusi). Nilai lain dalam `ai_aktiviti.agent`: `anda`, `sistem`.
+Agent id: `cmo` (CMO), `orh` (Outreach, ketua Khalaf), `hyb` (SSG/HYB, ketua Ridzwan), `suloh` (SuLoh, ketua Ashrif), `mm` (Multimedia, ketua Sarada). Semua agent aktif: `cmo`, `orh`, `hyb` (HYB baca dan lapor sahaja), `mm` (draf Canva, brand kit `kAGrak1rOhM`; Sarada perhalusi), `suloh` (draf WA follow-up surau, pipeline dan hasil bengkel; CRM SuLoh di projek Supabase `eficxyqavrmyjqhyqizc` melalui connector "Suloh Supabase"). Nilai lain dalam `ai_aktiviti.agent`: `anda`, `sistem`.
 
 ## Database GNG-Hub (skema `public`)
 
@@ -60,7 +60,6 @@ Sejarah migrasi: `supabase_migrations.schema_migrations` (nama bermula `ai_offic
 ## Kerja tertunggak
 
 - Jadual agent: manager pernah minta setiap 5 minit; minimum yang ada ialah setiap jam. Cadangan "setiap jam 8 pagi hingga 6 petang Isnin-Jumaat" belum diputuskan. Jangan ubah tanpa pengesahan.
-- Agent `suloh` belum ada skill (seterusnya selepas Multimedia).
 - Edit video sebenar masih dalam CapCut oleh Sarada; agent `mm` hanya sediakan skrip dan draf kasar dalam Canva.
 - Kalau formula kutipan dalam CRM HYB (`kira()` dalam `app.js`) berubah, kemas kini `skills/hyb-gng/kutipan_hyb.py` sekali.
 
