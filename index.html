@@ -314,11 +314,11 @@ function laluan(a, b) {
 /* ---------- Keadaan live ---------- */
 const SENGGANG_JAM = 8;
 let pilihan = null, kelulusan = [], sedia = [], suapan = [], arahan = [], peranan = null, mulaSedia = false;
-const AKTIF = ['cmo', 'orh', 'hyb', 'mm'];
+const AKTIF = ['cmo', 'orh', 'hyb', 'suloh', 'mm'];
 const CADANGAN = {
   cmo: ['Sediakan kalendar content minggu depan', 'Semak lead yang belum di-follow-up', 'Ringkasan prestasi socmed minggu ni'],
   orh: ['Semak follow-up yang dah lewat', 'Laporan pipeline Outreach minggu ni', 'Draf follow-up untuk proposal yang tergantung'],
-  hyb: ['Kutipan HYB bulan ni', 'Siapa belum bayar yuran bulan ni', 'Prestasi setiap tempat kelas'], suloh: [], mm: ['Poster Threads untuk kelas HYB baru', 'Skrip reels 30 saat untuk SuLoh', 'Poster A4 untuk program Usolli']
+  hyb: ['Kutipan HYB bulan ni', 'Siapa belum bayar yuran bulan ni', 'Prestasi setiap tempat kelas'], suloh: ['Senarai surau yang follow-up dah lewat', 'Draf WA follow-up 10 surau', 'Hasil SuLoh bulan ni vs target'], mm: ['Poster Threads untuk kelas HYB baru', 'Skrip reels 30 saat untuk SuLoh', 'Poster A4 untuk program Usolli']
 };
 AGEN.forEach(a => { a.x = a.duduk[0]; a.y = a.duduk[1]; a.laluan = []; a.status = 'senggang'; a.teks = 'Senggang'; a.fasa = Math.random() * 6; a.arah = 1; a.idAkhir = null; a.e = null; a.mula = 0; });
 const masaSim = 1;
