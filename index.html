@@ -35,7 +35,21 @@ header{display:flex;align-items:center;gap:14px;padding:10px max(18px,env(safe-a
 .mod{font-size:12px;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap}
 .mod.live::before,.mod.ralat::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hijau);margin-right:6px;vertical-align:1px}
 .mod.ralat::before{background:var(--emas)}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+#kiri{display:flex;flex-direction:column;min-height:0;min-width:0}
+#kiri #pentas{flex:1}
+#bawah{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;padding:0 14px 14px;align-items:start}
+#bawah section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-width:0}
+#bawah h2{margin:0 0 8px;font:800 15px "Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:8px;color:var(--ink)}
+#bawah .petua{font:500 12px "Plus Jakarta Sans",sans-serif;color:var(--ink3)}
+#bawah>.nota{grid-column:1/-1;margin:0;font-size:12px}
+#pasukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+#suapan{max-height:190px;overflow-y:auto}
+.tab-tepi{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:-14px;z-index:3}
+.tab-tepi button{flex:1;border:0;border-radius:10px;background:none;color:var(--ink2);font:700 14px "Plus Jakarta Sans",sans-serif;padding:9px 8px;cursor:pointer}
+.tab-tepi button b{display:inline-block;min-width:20px;border-radius:999px;background:var(--line);color:var(--ink);font-size:12px;line-height:20px;padding:0 6px;margin-left:4px}
+.tab-tepi button.on{background:var(--emas);color:#1A1B33}.tab-tepi button.on b{background:rgba(26,27,51,.18);color:#1A1B33}
+@media (min-width:901px){aside[data-p="lulus"]>section[data-tab="arahan"],aside[data-p="arahan"]>section[data-tab="lulus"]{display:none}}
 #pentas{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px;background:radial-gradient(ellipse at 50% 40%,#1D2558 0%,var(--bg) 70%)}
 canvas{display:block;max-width:100%;max-height:100%;cursor:pointer;touch-action:manipulation}
 aside{background:var(--bg2);border-left:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:14px}
@@ -89,7 +103,8 @@ a.wa:hover{background:#4ADE80}
 .arh{border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}
 .arh:first-child{padding-top:0}.arh:last-child{border-bottom:0;padding-bottom:0}
 .arh .m{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--ink3);font-size:12px;margin-top:4px}
-.arh .hasil{color:var(--ink2);font-size:12.5px;margin-top:5px;white-space:pre-wrap}
+.arh .hasil{color:var(--ink2);font-size:12.5px;margin-top:5px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.arh .hasil.buka{display:block}
 .arh button{background:none;border:0;color:var(--bad);font-size:12px;padding:0;text-decoration:underline}
 #masuk{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#1D2558,#0B0F26 70%);display:grid;place-items:center;z-index:50;padding:20px}
 #masuk.tutup{display:none}
@@ -133,7 +148,11 @@ a.wa:hover{background:#4ADE80}
   #pentas::after{content:"Seret untuk lihat seluruh pejabat";position:sticky;left:0;bottom:8px;display:block;width:max-content;margin:-34px auto 8px 10px;font-size:11.5px;color:var(--ink2);background:rgba(20,26,60,.85);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
   aside{padding:12px;gap:10px;background:var(--bg)}
   .m-sahaja{display:block}.d-sahaja{display:none}
-  body[data-tab="lulus"] #pentas,body[data-tab="arahan"] #pentas{display:none}
+  body[data-tab="lulus"] #pentas,body[data-tab="arahan"] #pentas,body:not([data-tab="pejabat"]) #bawah{display:none}
+  #kiri{display:contents}
+  aside{order:1}
+  #bawah{order:2;display:block;padding:0 12px 12px;background:var(--bg)}
+  #suapan{max-height:none}
   body:not([data-tab="pejabat"]) aside>section[data-tab="pejabat"],
   body:not([data-tab="lulus"]) aside>section[data-tab="lulus"],
   body:not([data-tab="arahan"]) aside>section[data-tab="arahan"]{display:none}
@@ -185,14 +204,22 @@ a.wa:hover{background:#4ADE80}
   <div class="kawal"><button id="b-muat">Muat semula</button><button id="b-keluar">Log keluar</button></div>
 </header>
 <main>
+  <div id="kiri">
   <div id="pentas">
     <div class="hamparan kiri" aria-hidden="true"><span style="--c:#22C55E"><i></i>Bekerja</span><span style="--c:#38BDF8"><i></i>Berjalan</span><span style="--c:#F2C14E"><i></i>Tunggu kelulusan</span><span style="--c:#9AA3B8"><i></i>Senggang</span></div>
     <div class="hamparan kanan"><h3>Aktiviti langsung</h3><ul id="suapan-mini"></ul></div>
     <canvas id="c" width="1400" height="840" aria-label="Pelan pejabat dengan agent AI"></canvas></div>
-  <aside>
+  <div id="bawah">
+    <section class="d-sahaja"><h2>Pasukan <small class="petua">Klik agent untuk beri arahan</small></h2><div id="pasukan"></div></section>
+    <section><h2>Aktiviti terkini</h2><ul id="suapan"></ul></section>
+    <p class="nota d-sahaja">Watak bergerak ikut rekod aktiviti yang agent tulis ke GNG-Hub. Agent yang tiada aktiviti dalam 8 jam duduk senggang di meja. Isnin hingga Jumaat: taklimat di bilik mesyuarat 8:45 pagi, rehat di pantri 1:00 petang bagi yang tiada tugas. Agent yang serah kerja bertemu di bilik mesyuarat.</p>
+  </div>
+  </div>
+  <aside data-p="lulus">
     <div id="latar-sheet"></div>
     <section id="butiran"></section>
     <section class="m-sahaja" data-tab="pejabat"><h2>Agent anda</h2><div id="jalur" class="jalur"></div></section>
+    <div class="tab-tepi d-sahaja" role="tablist"><button type="button" data-p="lulus" class="on">Kelulusan <b id="tp-lulus">0</b></button><button type="button" data-p="arahan">Arahan <b id="tp-arahan">0</b></button></div>
     <section data-tab="lulus">
       <h2>Peti kelulusan anda <span class="n" id="n-lulus">0</span></h2>
       <div id="lulus"><p class="kosong">Belum ada kerja yang menunggu kelulusan.</p></div>
@@ -202,9 +229,6 @@ a.wa:hover{background:#4ADE80}
       <div id="sedia"></div>
     </section>
     <section data-tab="arahan"><h2>Arahan anda <span class="n" id="n-arahan">0</span></h2><div id="arahan"><p class="kosong">Klik mana-mana agent untuk beri arahan.</p></div></section>
-    <section data-tab="pasukan" class="d-sahaja"><h2>Pasukan</h2><div id="pasukan"></div></section>
-    <section data-tab="pejabat"><h2>Aktiviti terkini</h2><ul id="suapan"></ul></section>
-    <section data-tab="pejabat" class="d-sahaja"><p class="nota">Watak bergerak ikut rekod aktiviti yang agent tulis ke GNG-Hub. Agent yang tiada aktiviti dalam 8 jam duduk senggang di meja. Isnin hingga Jumaat: taklimat di bilik mesyuarat 8:45 pagi, rehat di pantri 1:00 petang bagi yang tiada tugas. Agent yang serah kerja bertemu di bilik mesyuarat.</p></section>
   </aside>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Menu">
@@ -320,7 +344,7 @@ const CADANGAN = {
   orh: ['Semak follow-up yang dah lewat', 'Laporan pipeline Outreach minggu ni', 'Draf follow-up untuk proposal yang tergantung'],
   hyb: ['Kutipan HYB bulan ni', 'Siapa belum bayar yuran bulan ni', 'Prestasi setiap tempat kelas'], suloh: ['Follow-up surau yang lewat', 'Laporan pipeline SuLoh', 'Hasil bengkel bulan ni'], mm: ['Poster Threads untuk kelas HYB baru', 'Skrip reels 30 saat untuk SuLoh', 'Poster A4 untuk program Usolli']
 };
-AGEN.forEach(a => { a.x = a.duduk[0]; a.y = a.duduk[1]; a.laluan = []; a.status = 'senggang'; a.teks = 'Senggang'; a.fasa = Math.random() * 6; a.arah = 1; a.idAkhir = null; a.e = null; a.mula = 0; });
+AGEN.forEach(a => { a.x = a.duduk[0]; a.y = a.duduk[1]; a.laluan = []; a.status = 'senggang'; a.teks = 'Senggang'; a.fasa = Math.random() * 6; a.arah = 1; a.idAkhir = null; a.e = null; a.mula = 0; a.baris = []; a.tahan = 0; a.lihat = ''; });
 const masaSim = 1;
 function koordinat(k, a) {
   k = String(k || 'meja');
@@ -360,10 +384,26 @@ function pergi(a, tujuan, status, teks, baru) {
 function semakAcara() {
   if (!mulaSedia) return;
   let ubah = false;
-  AGEN.forEach(a => { const ac = acara(a); if ((ac ? ac.kunci : null) !== a.acara) { terapkan(a, a.e, true); ubah = true; } });
+  AGEN.forEach(a => { if (a.tahan > Date.now() || a.baris.length) return; const ac = acara(a); if ((ac ? ac.kunci : null) !== a.acara) { terapkan(a, a.e, true); ubah = true; } });
   if (ubah) lukisPasukan();
 }
 setInterval(semakAcara, 15000);
+/* Kerja agent-api selalunya siap dalam beberapa saat, lebih cepat daripada poll 12 saat. Aktiviti baru
+   dimainkan satu demi satu: 'mula' ditunjuk sekurang-kurangnya KERJA_MIN, 'hantar_kelulusan' HANTAR_MIN. */
+const KERJA_MIN = 25000, HANTAR_MIN = 9000;
+function jalanBaris() {
+  let ubah = false;
+  AGEN.forEach(a => {
+    if (a.tahan > Date.now() || !a.baris.length) return;
+    if (a.baris.length > 6) a.baris = a.baris.slice(-4);
+    let e = a.baris.shift();
+    while (e.jenis === 'nota' && a.baris.length) e = a.baris.shift(); // nota di tengah tiada pergerakan
+    terapkan(a, e, true); ubah = true;
+    a.tahan = e.jenis === 'mula' ? Date.now() + KERJA_MIN : e.jenis === 'hantar_kelulusan' ? Date.now() + HANTAR_MIN : 0;
+  });
+  if (ubah) lukisPasukan();
+}
+setInterval(jalanBaris, 1000);
 function terapkan(a, e, baru) {
   a.e = e;
   const umur = e ? (Date.now() - new Date(e.created_at).getTime()) / 3600000 : 99;
@@ -721,6 +761,7 @@ function lukisStat() {
   const set = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
   set('s-aktif', AGEN.filter(a => a.status !== 'senggang').length); set('s-lulus', kelulusan.length); set('s-sedia', sedia.length);
   set('s-arahan', arahan.filter(x => x.status === 'baru' || x.status === 'sedang').length);
+  set('tp-lulus', kelulusan.length); set('tp-arahan', arahan.filter(x => x.status === 'baru' || x.status === 'sedang').length);
 }
 function lukisPasukan() {
   lukisStat(); lukisJalur();
@@ -749,7 +790,7 @@ function lukisButiran() {
       ${(CADANGAN[a.id] || []).length ? `<div class="cad-arahan">${CADANGAN[a.id].map(c => `<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       <textarea id="t-arahan" maxlength="2000" placeholder="Contoh: semak agensi kerajaan yang senyap lebih 14 hari dan sediakan draf follow-up"></textarea>
       <button type="submit" id="b-arahan">Hantar arahan</button>
-      <div class="msj" id="msj-arahan" role="status">Dijalankan pada larian agent seterusnya (setiap pagi hari kerja), atau taip "jalankan arahan AI Office" dalam Claude untuk segera.</div>
+      <div class="msj" id="msj-arahan" role="status">Agent mula buat dalam beberapa saat. Kerja yang perlukan Sheets, carian web, Canva atau Metricool dibuat pada larian pagi hari bekerja.</div>
     </form>` : ''}`;
   const tb = el.querySelector('.tutup-sheet'); if (tb) tb.onclick = tutupButiran;
   const f = document.getElementById('f-arahan');
@@ -764,11 +805,12 @@ function lukisButiran() {
       const { error } = await sb.rpc('ai_beri_arahan', { p_agent: a.id, p_arahan: teks });
       b.disabled = false;
       if (error) { m.style.color = 'var(--bad)'; m.textContent = 'Gagal: ' + error.message; return; }
-      t.value = ''; m.textContent = 'Arahan disimpan.';
+      t.value = ''; m.textContent = 'Arahan disimpan.'; setPanel('arahan');
       tarik();
     };
   }
 }
+const hasilBuka = new Set();
 const LBL_ARAHAN = { baru: 'Menunggu', sedang: 'Sedang dibuat', siap: 'Siap', gagal: 'Gagal', batal: 'Dibatalkan' };
 function lukisArahan() {
   const aktif = arahan.filter(x => x.status === 'baru' || x.status === 'sedang');
@@ -777,7 +819,8 @@ function lukisArahan() {
   if (!arahan.length) { el.innerHTML = '<p class="kosong">Belum ada arahan. Klik mana-mana agent untuk beri arahan.</p>'; return; }
   el.innerHTML = arahan.slice(0, 10).map(x => `<div class="arh" data-id="${esc(x.id)}"><div>${esc(x.arahan)}</div>
     <div class="m"><b style="color:${WARNA[x.agent] || 'inherit'}">${esc(NAMA[x.agent] || x.agent)}</b><span class="st ${esc(x.status)}">${LBL_ARAHAN[x.status] || esc(x.status)}</span><span>${esc(bila(x.created_at))}</span>${x.status === 'baru' && peranan === 'manager' ? '<button type="button">Batal</button>' : ''}</div>
-    ${x.hasil ? `<div class="hasil">${esc(x.hasil)}</div>` : ''}</div>`).join('');
+    ${x.hasil ? `<div class="hasil${hasilBuka.has(x.id) ? ' buka' : ''}" title="Klik untuk baca penuh">${esc(x.hasil)}</div>` : ''}</div>`).join('');
+  el.querySelectorAll('.hasil').forEach(h => h.onclick = () => { const id = h.closest('.arh').dataset.id; h.classList.toggle('buka') ? hasilBuka.add(id) : hasilBuka.delete(id); });
   el.querySelectorAll('.arh button').forEach(b => b.onclick = async () => {
     b.disabled = true;
     const { error } = await sb.rpc('ai_batal_arahan', { p_id: b.closest('.arh').dataset.id });
@@ -864,6 +907,11 @@ function setTab(t) {
 }
 document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => setTab(b.dataset.t));
 document.getElementById('latar-sheet').onclick = tutupButiran;
+function setPanel(p) {
+  document.querySelector('aside').dataset.p = p;
+  document.querySelectorAll('.tab-tepi button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+}
+document.querySelectorAll('.tab-tepi button').forEach(b => b.onclick = () => setPanel(b.dataset.p));
 document.body.dataset.tab = 'pejabat';
 function setMod(jenis, teks) { const m = document.getElementById('mod'); m.className = 'mod ' + jenis; m.textContent = teks; }
 
@@ -883,10 +931,15 @@ async function tarik() {
   const semasa = Object.fromEntries((data.semasa || []).map(e => [e.agent, e]));
   AGEN.forEach(a => {
     const e = semasa[a.id] || null, id = e ? e.id : null;
-    if (id !== a.idAkhir || !mulaSedia) { terapkan(a, e, mulaSedia); a.idAkhir = id; }
-    else if (a.e && a.e.jenis === 'hantar_kelulusan' && !a.laluan.length) terapkan(a, a.e, false);
+    if (!mulaSedia) { terapkan(a, e, false); a.idAkhir = id; a.lihat = e ? e.created_at : ''; return; }
+    if (id !== a.idAkhir) {
+      const baru = suapan.filter(x => x.agent === a.id && x.created_at > a.lihat).reverse();
+      a.baris.push(...(baru.length ? baru : e ? [e] : []));
+      a.idAkhir = id; if (e) a.lihat = e.created_at;
+    } else if (!a.baris.length && !(a.tahan > Date.now()) && a.e && a.e.jenis === 'hantar_kelulusan' && !a.laluan.length) terapkan(a, a.e, false);
   });
   mulaSedia = true;
+  jalanBaris();
   semakAcara();
   lukisPasukan(); lukisLulus(); lukisSedia(); lukisSuapan(); lukisArahan(); lukisStat();
   setMod('live', 'Live · ' + masa(data.masa));
