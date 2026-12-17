@@ -65,6 +65,12 @@ Catat ke projek **GNG-Hub** (project id `umbfgutbsgqtxoqykjyn`) dengan Supabase 
 - Soalan kabur ("berapa total collection" tanpa bulan): jawab untuk bulan semasa dan bulan lepas, dan sebut andaian.
 - Kalau tak boleh dijawab (data tiada dalam CRM, contoh kewangan di luar HYB): `ai_siap_arahan('<id>','gagal','<sebab dan apa yang perlu dijelaskan>')`.
 
+## Agent API (berjalan setiap masa)
+Edge Function `agent-api` di GNG-Hub memproses arahan HYB sebaik ia masuk (Claude API, model Haiku), kemudian larian harian ini menyambung bakinya:
+- Arahan yang sampai ke larian harian ialah yang dipulangkan oleh agent-api (aktiviti "Diserah ke larian harian: <sebab>"), yang gagal di API, atau semasa `ANTHROPIC_API_KEY` belum diset. Kalau arahan ada bahagian `[Pakej dari agent-api]`, guna pakej itu sebagai titik mula; jangan buat semula dari kosong.
+- Item `pinda` yang `prm_dikemaskini = true` sudah dibaiki oleh agent-api (draf baru bertajuk "(dipinda)"). Abaikan.
+- Di API, data dibaca terus dari CRM HYB (fungsi `ai_hyb_data`, live) dan dikira dengan port TypeScript `kutipan_hyb.py` (`supabase/functions/agent-api/agen/hyb_kira.ts`). Di larian harian: draf peringatan yuran (perlu nama dan telefon ibu bapa), dan semua kerja HYB jika fungsi CRM belum dipasang.
+
 ## Format output
 - Jawapan terus dahulu (angka), kemudian pecahan dan jadual.
 - Wang dalam RM tanpa sen, tarikh DD/MM/YYYY.

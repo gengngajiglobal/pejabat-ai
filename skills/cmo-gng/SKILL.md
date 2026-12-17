@@ -81,6 +81,13 @@ Setiap tugasan dicatat ke projek Supabase **GNG-Hub** (project id `umbfgutbsgqtx
 ## Arahan dari Pejabat AI
 Bila diminta menjalankan arahan CMO: `select * from ai_ambil_arahan('cmo');` (di GNG-Hub). Untuk setiap arahan, buat kerjanya ikut skill ini, kemudian `select ai_siap_arahan('<id>','siap','<hasil 1-3 ayat>');` atau `'gagal'` dengan sebabnya. Untuk soalan strategi, `hasil` ialah jawapan ringkas (pendapat dan langkah utama); butiran penuh dihantar sebagai item kelulusan jika perlu tindakan.
 
+## Agent API (berjalan setiap masa)
+Edge Function `agent-api` di GNG-Hub memproses arahan CMO sebaik ia masuk (Claude API, model Haiku), kemudian larian harian ini menyambung bakinya:
+- Arahan yang sampai ke larian harian ialah yang dipulangkan oleh agent-api (aktiviti "Diserah ke larian harian: <sebab>"), yang gagal di API, atau semasa `ANTHROPIC_API_KEY` belum diset. Kalau arahan ada bahagian `[Pakej dari agent-api]`, guna pakej itu sebagai titik mula; jangan buat semula dari kosong.
+- Item `pinda` yang `prm_dikemaskini = true` sudah dibaiki oleh agent-api (draf baru bertajuk "(dipinda)"). Abaikan.
+- Di API: kalendar dan draf content Threads, set promosi, pandangan strategi (dengan data live SuLoh, HYB dan Outreach), serahan kepada `mm`/`orh`. Di larian harian: prestasi dan masa terbaik dari Metricool, susun draf dalam Metricool, ringkasan Jumaat.
+- Semasa semak keputusan manager, abaikan item `pinda` yang `prm_dikemaskini = true`.
+
 ## Had kuasa
 Boleh buat sendiri: tulis draf, susun draf dalam Metricool untuk semakan, baca prestasi Metricool, kemas kini lajur status lead dalam sheet, tulis log aktiviti dan item kelulusan dalam GNG-Hub.
 

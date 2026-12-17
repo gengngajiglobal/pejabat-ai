@@ -14,12 +14,14 @@ Bahasa: semua teks UI dan komunikasi dalam Bahasa Melayu Malaysia (bukan Indones
 | Ikon app / PWA | `manifest.json`, `ikon-192.png`, `ikon-512.png`, `ikon-maskable-512.png` | Tiga robot atas logo GNG emas |
 | Database | Supabase **GNG-Hub**, project id `umbfgutbsgqtxoqykjyn` (ap-southeast-1, free plan, tidur selepas 7 hari tak aktif) | Jadual `ai_*`, fungsi `ai_*` |
 | Bot Telegram | Edge Function `telegram-bot` di GNG-Hub (verify_jwt false). Sumber: `supabase/functions/telegram-bot/index.ts` | Bot @GengNgajiGlobal_Bot. Token dalam secret `TELEGRAM_BOT_TOKEN` (diset manual oleh manager, jangan minta token dalam chat) |
-| CRM Outreach | Supabase **Outreach-PRM**, project id `uvshsmtwklurmkoobdwq` | orgs, contacts, projects, interactions, documents, meetings, tasks |
-| Agent | Skill Claude: `cmo-gng`, `outreach-gng`, `hyb-gng`, `mm-gng`, `suloh-gng`, `jalankan-arahan-ai-office` | Larian berjadual "Jalankan arahan AI Office", hari bekerja 8:34 pagi (Asia/Kuala_Lumpur). Sumber `cmo-gng`, `hyb-gng`, `mm-gng`, `suloh-gng` dan `jalankan-arahan-ai-office` dalam `skills/`; selepas ubah, zip dan upload semula ke claude.ai |
+| Agent API | Edge Function `agent-api` di GNG-Hub (verify_jwt false). Sumber: `supabase/functions/agent-api/index.ts` | Semua 5 agent berjalan setiap masa melalui Claude API (model Haiku, effort low, prompt caching). Satu fail setiap agent dalam `agen/`; helper dalam `asas.ts`. Dikejutkan trigger DB, bukan jadual. Kerja yang perlu Sheets/Drive/web/Canva/Metricool dipulangkan ke larian harian (dengan `[Pakej dari agent-api]` bila ada). Kunci dalam secret `ANTHROPIC_API_KEY` (diset manual oleh manager; tanpanya semua kerja jatuh ke larian harian). Had 150 panggilan sehari. Kos: `select * from ai_api_kos` |
+| CRM Outreach | Supabase **Outreach-PRM**, project id `uvshsmtwklurmkoobdwq` | orgs, contacts, projects, interactions, documents, meetings, tasks. Fungsi agent-api: `ai_orh_followup`, `ai_orh_pipeline`, `ai_orh_cari`, `ai_orh_rekod_lulus` (rahsia vault `ai_office`). Sumber skill `outreach-gng` kini dalam `skills/` |
+| Agent | Skill Claude: `cmo-gng`, `outreach-gng`, `hyb-gng`, `mm-gng`, `suloh-gng`, `jalankan-arahan-ai-office` | Larian berjadual "Jalankan arahan AI Office", hari bekerja 8:34 pagi (Asia/Kuala_Lumpur). Sumber `cmo-gng`, `outreach-gng`, `hyb-gng`, `mm-gng`, `suloh-gng` dan `jalankan-arahan-ai-office` dalam `skills/`; selepas ubah, zip dan upload semula ke claude.ai |
 | Pemasaran | Threads @muhd.khalaf sahaja (Metricool brand 7576280) | CMO fokus 3 objektif: SuLoh ke lebih banyak surau/masjid/jabatan, HYB ke lebih banyak jenis tempat, Usolli ke agensi |
-| CRM HYB | Repo `gengngajiglobal/hyb-crm`, Supabase projek lain (`upslgwnkqwuswlcnrdot`, tiada dalam connector) | Agent HYB baca Sheet "CRM HYB Salinan (baca sahaja)" (backup setiap malam) dan kira dengan `skills/hyb-gng/kutipan_hyb.py`, formula sama dengan `kira()` dalam `app.js` CRM. Disahkan sama dengan dashboard CRM untuk Nov 2026 (17/12/2026) |
+| CRM SuLoh | Repo `gengngajiglobal/crm-suloh` (https://gengngajiglobal.github.io/crm-suloh/), Supabase **Suloh CRM** `eficxyqavrmyjqhyqizc` (eu-central-1), connector akaun "Suloh Supabase" | orgs, projects (status, fasa 0-5), contacts, interactions, wa_templates. Agent SuLoh draf WA follow-up; selepas lulus rekod interaksi dan gerakkan fasa (ikut `planNext` dalam `surau.js`). Jadual `suloh_surau`/`suloh_log` di GNG-Hub ialah salinan lama (berhenti 11/12/2026). Hasil bengkel dari Sheet "RINGKASAN MAKLUMAT SULOH" tab `Ringkasan`, dikira dengan `skills/suloh-gng/hasil_suloh.py`. Disahkan sama dengan rekod manager untuk Nov 2026 (17/12/2026) |
+| CRM HYB | Repo `gengngajiglobal/hyb-crm`, Supabase projek lain (`upslgwnkqwuswlcnrdot`, tiada dalam connector) | Agent HYB baca Sheet "CRM HYB Salinan (baca sahaja)" (backup setiap malam) dan kira dengan `skills/hyb-gng/kutipan_hyb.py`, formula sama dengan `kira()` dalam `app.js` CRM. Disahkan sama dengan dashboard CRM untuk Nov 2026 (17/12/2026). agent-api baca live melalui fungsi `ai_hyb_data` (migration `20261217000016_ai_office_agent_api.sql` dalam repo hyb-crm, dipasang oleh GitHub Action bila masuk `main`; rahsia disemak dengan hash SHA-256) dan kira dengan `agen/hyb_kira.ts` (port `kutipan_hyb.py`, disahkan sama untuk Okt, Nov, Dis 2026) |
 
-Agent id: `cmo` (CMO), `orh` (Outreach, ketua Khalaf), `hyb` (SSG/HYB, ketua Ridzwan), `suloh` (SuLoh, ketua Ashrif), `mm` (Multimedia, ketua Sarada). Semua agent aktif: `cmo`, `orh`, `hyb` (HYB baca dan lapor sahaja), `mm` (draf Canva, brand kit `kAGrak1rOhM`; Sarada perhalusi), `suloh` (draf WA follow-up surau, pipeline dan hasil bengkel; CRM SuLoh di projek Supabase `eficxyqavrmyjqhyqizc` melalui connector "Suloh Supabase"). Nilai lain dalam `ai_aktiviti.agent`: `anda`, `sistem`.
+Agent id: `cmo` (CMO), `orh` (Outreach, ketua Khalaf), `hyb` (SSG/HYB, ketua Ridzwan), `suloh` (SuLoh, ketua Ashrif), `mm` (Multimedia, ketua Sarada). Semua agent aktif: `cmo`, `orh`, `hyb` (HYB baca dan lapor sahaja), `mm` (draf Canva, brand kit `kAGrak1rOhM`; Sarada perhalusi), `suloh` (draf WA follow-up surau, laporan pipeline dan hasil; tak tukar status projek). Nilai lain dalam `ai_aktiviti.agent`: `anda`, `sistem`.
 
 ## Database GNG-Hub (skema `public`)
 
@@ -37,7 +39,13 @@ Fungsi untuk agent (hanya melalui connector / postgres, ditarik balik daripada a
 
 Fungsi untuk bot (`service_role`): `ai_tg_rahsia`, `ai_tg_pengurus`, `ai_tg_daftar`, `ai_tg_arahan`, `ai_tg_set_pinda`, `ai_tg_putus`, `ai_tg_status`.
 
+Fungsi untuk `agent-api` (`service_role`): `ai_ambil_satu(id)` (ambil satu arahan baru), `ai_pulang_arahan(id, sebab)` (pulangkan ke `baru` untuk larian harian, dengan nota aktiviti), `ai_rahsia_crm(nama)` (vault `suloh_crm_ai`, `orh_prm_ai`, `hyb_crm_ai`; `ai_rahsia_suloh()` lama masih ada). `ai_pulang_arahan(id, sebab, nota)` boleh lampirkan pakej teks pada arahan. Jadual `ai_api_guna` (token setiap panggilan) dan view `ai_api_kos` (kos USD sehari ikut agent).
+
 Trigger `ai_tg_notify` (pg_net, timeout 20000 ms) memanggil `telegram-bot?notify=1` dengan header `x-ai-office-secret` (vault secret `ai_office_dalaman`) bila: kelulusan baru dimasukkan, kelulusan bertukar ke `lulus` (bot hantar butang "Buka WhatsApp"), arahan siap/gagal.
+
+Trigger `ai_agent_api_arahan` (insert `ai_arahan`) dan `ai_agent_api_kelulusan` (status `ai_kelulusan` jadi `lulus`/`pinda`) memanggil `agent-api` untuk agent dalam senarai `ai_agent_api_notify()` (kini kelima-lima). Lulus: `suloh` dan `orh` rekod dalam CRM tanpa AI. Pinda: model tulis semula draf teks (draf dengan pautan Canva dibiar untuk larian harian), tajuk baru "(dipinda)", item lama ditanda `prm_dikemaskini`. Arahan: model dengan tool terhad; arahan daripada agent lain (`sumber = agen`) tidak boleh diserah lagi.
+
+CRM SuLoh: fungsi `ai_suloh_followup`, `ai_suloh_pipeline`, `ai_suloh_cari`, `ai_suloh_rekod_lulus` (anon, disemak dengan `ai_semak_rahsia` terhadap vault `ai_office` di Suloh CRM; nilainya sama dengan vault `suloh_crm_ai` di GNG-Hub). Corak sama untuk Outreach-PRM (vault `ai_office` = `orh_prm_ai`) dan CRM HYB (hash = `hyb_crm_ai`). Jangan commit nilai rahsia ini.
 
 Sejarah migrasi: `supabase_migrations.schema_migrations` (nama bermula `ai_office_`). Baca dari situ; jangan salin ke repo kerana ada data klien.
 
@@ -59,7 +67,13 @@ Sejarah migrasi: `supabase_migrations.schema_migrations` (nama bermula `ai_offic
 
 ## Kerja tertunggak
 
+- Migration HYB (`ai_hyb_data`) dalam repo hyb-crm belum masuk `main`. Selagi belum, agent `hyb` di agent-api akan serah semua kerja ke larian harian.
+- Kekal di larian harian: hasil SuLoh (Sheet RINGKASAN), Canva, Metricool, kertas cadangan, peringatan yuran HYB.
+- Kalau formula `kira()` HYB berubah, kemas kini `kutipan_hyb.py` dan `agen/hyb_kira.ts` sekali.
+- Kalau templat lalai atau `planNext` dalam `surau.js` berubah, kemas kini juga `supabase/functions/agent-api/index.ts` dan fungsi `ai_suloh_rekod_lulus`.
 - Jadual agent: manager pernah minta setiap 5 minit; minimum yang ada ialah setiap jam. Cadangan "setiap jam 8 pagi hingga 6 petang Isnin-Jumaat" belum diputuskan. Jangan ubah tanpa pengesahan.
+- Kalau susunan tab `Ringkasan` dalam Sheet RINGKASAN MAKLUMAT SULOH berubah, kemas kini `skills/suloh-gng/hasil_suloh.py`.
+- Kalau logik fasa dalam CRM SuLoh (`surau.js` `planNext`) berubah, kemas kini SQL dalam `skills/suloh-gng/SKILL.md`.
 - Edit video sebenar masih dalam CapCut oleh Sarada; agent `mm` hanya sediakan skrip dan draf kasar dalam Canva.
 - Kalau formula kutipan dalam CRM HYB (`kira()` dalam `app.js`) berubah, kemas kini `skills/hyb-gng/kutipan_hyb.py` sekali.
 
