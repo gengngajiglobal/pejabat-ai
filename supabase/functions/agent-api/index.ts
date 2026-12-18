@@ -6,6 +6,7 @@ import { orh } from "./agen/orh.ts";
 import { hyb } from "./agen/hyb.ts";
 import { cmo } from "./agen/cmo.ts";
 import { mm } from "./agen/mm.ts";
+import { laporanMinggu } from "./laporan.ts";
 
 // Agent Pejabat AI melalui Claude API (model Haiku). Dikejutkan oleh trigger DB `ai_agent_api_notify`:
 // - arahan baru: model pilih tool agent itu; kerja yang perlu Sheets/web/Canva/Metricool dipulangkan ke larian harian
@@ -185,6 +186,10 @@ Deno.serve(async (req: Request) => {
   if (!rahsia || req.headers.get("x-ai-office-secret") !== rahsia) return new Response("forbidden", { status: 403 });
   let body: any = null;
   try { body = await req.json(); } catch { return new Response("bad request", { status: 400 }); }
+  if (body?.jadual === "laporan_minggu") {
+    EdgeRuntime.waitUntil(laporanMinggu().catch((e) => console.error("laporan", e)));
+    return new Response("ok");
+  }
   const id = String(body?.id ?? "");
   if (!UUID.test(id)) return new Response("bad request", { status: 400 });
 
