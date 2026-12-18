@@ -790,7 +790,7 @@ function lukisButiran() {
       ${(CADANGAN[a.id] || []).length ? `<div class="cad-arahan">${CADANGAN[a.id].map(c => `<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       <textarea id="t-arahan" maxlength="2000" placeholder="Contoh: semak agensi kerajaan yang senyap lebih 14 hari dan sediakan draf follow-up"></textarea>
       <button type="submit" id="b-arahan">Hantar arahan</button>
-      <div class="msj" id="msj-arahan" role="status">Agent mula buat dalam beberapa saat. Kerja yang perlukan Sheets, carian web, Canva atau Metricool dibuat pada larian pagi hari bekerja.</div>
+      <div class="msj" id="msj-arahan" role="status">Agent mula buat dalam beberapa saat. Kerja yang perlukan Sheets, carian web, Canva atau Metricool dibuat pada larian setiap jam (8:34 pagi hingga 5:34 petang, hari bekerja).</div>
     </form>` : ''}`;
   const tb = el.querySelector('.tutup-sheet'); if (tb) tb.onclick = tutupButiran;
   const f = document.getElementById('f-arahan');
@@ -819,11 +819,11 @@ function lukisArahan() {
   if (!arahan.length) { el.innerHTML = '<p class="kosong">Belum ada arahan. Klik mana-mana agent untuk beri arahan.</p>'; return; }
   el.innerHTML = arahan.slice(0, 10).map(x => {
     const [teks, pakej] = String(x.arahan || '').split('\n\n[Pakej dari agent-api]');
-    // agent-api ambil arahan dalam beberapa saat; yang masih 'baru' selepas itu sedang menunggu larian pagi
+    // agent-api ambil arahan dalam beberapa saat; yang masih 'baru' selepas itu sedang menunggu larian setiap jam
     const pagi = x.status === 'baru' && (pakej !== undefined || Date.now() - new Date(x.created_at).getTime() > 120000);
-    const lbl = pagi ? 'Tunggu larian pagi' : (LBL_ARAHAN[x.status] || esc(x.status));
+    const lbl = pagi ? 'Tunggu larian seterusnya' : (LBL_ARAHAN[x.status] || esc(x.status));
     return `<div class="arh" data-id="${esc(x.id)}"><div>${esc(teks)}</div>
-    <div class="m"><b style="color:${WARNA[x.agent] || 'inherit'}">${esc(NAMA[x.agent] || x.agent)}</b><span class="st ${esc(x.status)}"${pagi ? ' title="Perlukan Canva, Sheets, carian web atau Metricool. Dibuat pada larian pagi hari bekerja (8:34)."' : ''}>${lbl}</span>${pakej !== undefined ? '<span>ada draf dari agent</span>' : ''}<span>${esc(bila(x.created_at))}</span>${x.status === 'baru' && peranan === 'manager' ? '<button type="button">Batal</button>' : ''}</div>
+    <div class="m"><b style="color:${WARNA[x.agent] || 'inherit'}">${esc(NAMA[x.agent] || x.agent)}</b><span class="st ${esc(x.status)}"${pagi ? ' title="Perlukan Canva, Sheets, carian web atau Metricool. Dibuat pada larian setiap jam, minit ke-34, 8:34 pagi hingga 5:34 petang hari bekerja."' : ''}>${lbl}</span>${pakej !== undefined ? '<span>ada draf dari agent</span>' : ''}<span>${esc(bila(x.created_at))}</span>${x.status === 'baru' && peranan === 'manager' ? '<button type="button">Batal</button>' : ''}</div>
     ${x.hasil ? `<div class="hasil${hasilBuka.has(x.id) ? ' buka' : ''}" title="Klik untuk baca penuh">${esc(x.hasil)}</div>` : ''}</div>`;
   }).join('');
   el.querySelectorAll('.hasil').forEach(h => h.onclick = () => { const id = h.closest('.arh').dataset.id; h.classList.toggle('buka') ? hasilBuka.add(id) : hasilBuka.delete(id); });
